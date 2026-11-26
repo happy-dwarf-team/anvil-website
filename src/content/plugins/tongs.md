@@ -19,7 +19,7 @@ it to play.
 
 - **Read the game:** the date, speed and pause, the window, the worker threads, the interface's
   widgets, open events, provinces, countries and a country's armies and navies.
-- **Take screenshots** of the window, also while it is covered.
+- **Take screenshots** of the window or a part of it, also while it is covered.
 - **Time the game** between two dates, to measure how fast it runs.
 - **Use the keyboard and mouse** as a player would, and click widgets and event options by name.
   The window does not need focus. This is off until you allow it.
@@ -176,6 +176,14 @@ every command, key and answer field.
   starts to, through the menu's own Continue, so a test can run several saves on one start of the
   game.
 
+### Screenshots and the camera
+
+- `screenshot region=X,Y,W,H` writes only that part of the window, in the pixels `window` and
+  `ui find` use. It is cut at the window's native size and never scaled.
+- `province goto` and `province open` park Tongs' pointer at the window's centre, so a real mouse
+  on another screen does not scroll the map away from the target. Moving the real mouse, or
+  `release`, hands the pointer back.
+
 ### Reading the world
 
 - `province` and `country` list the province's or country's flags, with the date each was set,
@@ -239,6 +247,10 @@ For agents such as Claude Code, the repository's
 [MCP](https://modelcontextprotocol.io) server with typed tools, such as `tongs_state`,
 `tongs_run_until` and `tongs_ui_click`. It runs on the same Windows machine as the game and adds
 nothing the pipe does not have: Tongs' own settings still decide what is allowed.
+
+`tongs_ready` waits until a started or loaded game takes input. When the game's confirm window
+holds the load, such as the achievements notice of a modded save, it answers `blocked` at once
+instead of waiting for its timeout; `save load` does the same.
 
 It needs [uv](https://docs.astral.sh/uv/) (or Python 3.11 or newer with pip) and a clone of the
 repository:
@@ -305,6 +317,7 @@ Tongs versions marked "pre" ran from its code shortly before that release.
 | 12 Nov | pre, Anvil 1.20 | The same read | The answer said the list needs Anvil 1.21 |
 | 13 Nov | pre, Anvil 1.22.0, Steam and GOG 1.37.5.2 | `country` for the 88 countries that own a province, same save | The same 402 relations with their dates, 104 rivals, overlords, subjects and 174 opinions, trusts and favors toward the player and back as the save ([tongs#193](https://github.com/happy-dwarf-team/tongs/pull/193)) |
 | 13 Nov | pre, Anvil 1.22.0 | The diplomacy windows of the Ottomans and Great Britain | They showed the same opinions, allies, rivals, royal marriage and subjects |
+| 26 Nov | 0.38.0 pre, Anvil 1.27.0, Steam and GOG 1.37.5.2 | `screenshot region=`, `province goto` and `open` with the parked pointer, a load held by the achievements notice (GOG) | Regions written at native size, one outside the window refused; the load answered `blocked` after 2.2 s ([tongs#249](https://github.com/happy-dwarf-team/tongs/pull/249)) |
 
 **Not tried in these tests:** drilling at peace and `selected` with a real selection (10 Nov).
 
