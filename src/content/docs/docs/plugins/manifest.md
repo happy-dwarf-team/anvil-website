@@ -128,7 +128,8 @@ default = true                     # on until the player chooses; default true
 group = "Armies"                   # optional subheading (Anvil 1.23), translated like the rest
 ```
 
-At most 32 modules; a module that does not affect gameplay offers no opt-in. The plugin acts
+At most 128 modules (32 up to Anvil 1.27, so a plugin that declares more needs
+`anvil = ">=1.28.0"`); a module that does not affect gameplay offers no opt-in. The plugin acts
 for a module through its handle: `host->module(self, "drill_all", &handle)` in C,
 `host.module("drill_all")` in C++ (`std::nullopt` when the player turned it off), and
 `Host::module` in `anvil-sdk` 0.1.10. Every call that takes `self` takes the handle, so hooks,

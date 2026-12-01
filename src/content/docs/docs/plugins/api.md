@@ -25,11 +25,12 @@ Most calls return an `AnvilResult`: `ANVIL_OK` or an `ANVIL_ERROR_*` code.
 
 Every call that touches `eu4.exe` takes a declared symbol (`SYM_<NAME>` in C,
 `sym::<name>` in C++), never a raw address. The expected bytes come from `symbols.toml`
-and were verified before your DLL was loaded. There are seven kinds of change:
+and were verified before your DLL was loaded. There are eight kinds of change:
 
 | Kind | C call | Notes |
 | --- | --- | --- |
 | Function hook | `hook_function(self, fn, detour, &next, &out)` | Your detour replaces the function; call `next` to run the rest of the chain. |
+| Innermost function hook | `hook_function_innermost(self, fn, detour, &next, &out)` (1.28) | A function hook at the inner end of the chain: `next` is the game's function. See [Chains](#chains). |
 | Mid hook | `mid_hook(self, site, callback, user, &out)` | `callback(cpu, user)` runs before the code at the site, with the registers in `AnvilCpuContext`; the original code runs afterwards. |
 | Block replacement | `replace_block(self, block, callback, user, &out)` | The declared bytes never run: the callback runs instead, and the game resumes at the symbol's `resume` or at the end of the block. |
 | Call redirect | `redirect_call(self, call_site, target, &next, &out)` | Points a `call rel32` at your function; `next` is the previous target. |
@@ -41,7 +42,7 @@ and were verified before your DLL was loaded. There are seven kinds of change:
 `eu4.exe` image, for example Direct3D 9 vtables, with an optional prologue check. Inside
 it they return `ANVIL_ERROR_NOT_DECLARED`.
 
-In C++ the same calls are `host.hook`, `host.mid_hook`, `host.replace_block`,
+In C++ the same calls are `host.hook`, `host.hook_innermost`, `host.mid_hook`, `host.replace_block`,
 `host.redirect`, `host.patch`, `host.swap`, `host.replace_import`, `host.hook_at` and
 `host.mid_hook_at`. An `anvil::HookOf<sym::x>` holds a function hook and its `next`; a
 detour whose signature differs from the declared one fails with a `static_assert`.
@@ -66,6 +67,16 @@ can be removed in any order.
 
 At one address, mid hooks run first, then a block replacement, the function-hook chain or
 the redirected call. A mid hook that writes `cpu->rip` ends the chain there.
+
+An **innermost function hook** (Anvil 1.28) sits after every plain function hook of the same
+function, whatever the load order, and its `next` is the game's function (or the next
+innermost hook: among them the load order holds). It is for a detour that answers some calls
+itself without passing on, such as a faster copy of the function: the other plugins' hooks of
+that function stay in front of it and still see every call. Changes inside the function's
+body and hooks of the functions it calls do not run for the calls such a detour answers.
+Check for it with `ANVIL_HOST_HAS(host, hook_function_innermost)`; in C++ an older Anvil
+makes `host.hook_innermost` throw `anvil::Error(ANVIL_ERROR_UNSUPPORTED)`, and in Rust it is
+`Host::hook_innermost` (`anvil-sdk` 0.4.2).
 
 A change whose bytes overlap another plugin's change at a different address is refused
 with `ANVIL_ERROR_CONFLICT`, and the log names both plugins. Identical byte patches share
@@ -673,6 +684,18 @@ callback is not called. Inside both, the world answers `ANVIL_ERROR_WRONG_PHASE`
 `anvil-script` with `version = "^1.16.0"` for effects and `"^1.18.0"` for the day end. A
 plugin that only wants mods to see it needs no dependency: the player needs Anvil 1.20 or
 newer, and with an older one the gate is false.
+
+## Mod set
+
+From Anvil 1.28 the core offers the service `anvil.modset` (version 1): the mods enabled in
+the playset the game starts with, in the playset's order, each with its descriptor, `name`,
+`version` and Steam Workshop id, and the settings profile the calling plugin runs (`selected`,
+`resolved` and what Automatic gives for this mod set). Include
+[`anvil_modset.h`](https://github.com/happy-dwarf-team/anvil/blob/main/include/anvil/anvil_modset.h)
+and look it up with `get_service`; an older Anvil returns `NULL`. The list is read once, before
+any plugin loads, and does not change during the process. `profile()` answers
+`ANVIL_ERROR_NOT_DECLARED` for a plugin whose `settings.toml` has no profile selector
+([ADR 0015](https://github.com/happy-dwarf-team/anvil/blob/main/docs/adr/0015-settings-profiles-by-mod-set.md)).
 
 ## Start-up benchmark
 
