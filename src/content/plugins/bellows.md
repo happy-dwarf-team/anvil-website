@@ -30,8 +30,7 @@ All numbers are from the lab, on one computer; yours will differ.
 - **Faster loading.** "Continue" of a large text save took about 9 seconds instead of 11 with
   Bellows 1.1, and 1.2 takes off about 2 more.
 - **Slightly faster autosaves** with compressed saves.
-- **The same rules.** The game's logs and loaded content stay the same. The AI can still
-  [play out differently](#ai-ties-and-multiplayer).
+- **The same rules.** The game's logs and loaded content stay the same.
 
 ## Install
 
@@ -107,41 +106,6 @@ all of them.
 - **Not tested yet:** a client receiving a save written with `save_compress_threads`, ironman
   and cloud saves with `save_compress_threads` or `transfer_skip`, a steady speed 5 in
   multiplayer (on one computer the game slowed itself to 3), and mods.
-
-### AI ties and multiplayer
-
-Bellows changes no rule, but a game can still come out differently in single player, and not all
-of it is explained yet. The known cause is a tie. When the AI chooses between options with exactly the same score, for example two
-leaders with the same pips, the game breaks the tie by where the two objects lie in memory. Bellows
-changes where they end up, so such a tie can go the other way than without it. The choice is as
-valid as the game's own, and from then on that game takes its own course. Two computers without
-Bellows differ in the same way.
-
-Ties do not explain everything. In the lab, runs of one vanilla save of 1444 sometimes became a
-different game with the same seed, also with no Bellows at all. In every case we traced, one AI
-command landed on the other side of the game's daily tick, so the order depends on timing. Bellows
-makes that happen more often: in a planned series at speed 2, 11 of 30 runs with the default settings of 1.2
-went the other way, against 1 of 30 without Bellows (sign test over paired blocks, p = 0.002), each
-time at the same point of that save. That is one save, one speed and one computer, and we don't know
-how often it happens over a whole campaign. That series ran the defaults of 1.2. The defaults of
-1.4, which have not changed since, went through a stricter lab check instead: at speed 5 with the
-game's `-seed` option, so the AI's daily work runs on one thread, and with the known ties broken by
-a stable rule instead of the memory address. On a save of Russia of 1719, over 60 game days, every
-run gave the same random draws and commands byte for byte, six without Bellows and three more with
-and without Bellows 1.4.1 at its defaults (9 November 2026). So the default modules change no draw
-of the game, but that does not show a game without `-seed`, where timing matters, comes out the
-same ([Bellows measurements](https://github.com/happy-dwarf-team/bellows/blob/main/docs/measurements.md#ai-ties-and-multiplayer)). Both
-orders are normal games.
-
-In multiplayer the known ties cannot put games out of sync: the host's AI makes these choices and
-sends them to every player. In the lab the host ran Bellows and the other computer ran none: 233
-game days on 0.17.0 ([bellows#79](https://github.com/happy-dwarf-team/bellows/issues/79)) and 231 on
-the code of 1.3.0, the second run at speed 3 because the other computer could not keep up at 5. On
-9 November 2026 a build of 1.4 with its defaults, the four simulation modules on, ran 203 game days
-the same way at speed 3. In all three runs the game's usual out-of-sync check, the one players get,
-which compares the random-number count and seed, reported nothing. They did not use `-hardoos`,
-which compares all 140 checksums of the game state, so they do not show that the whole state stayed
-the same. Those are the only multiplayer tests so far: one vanilla save, Bellows on the host only.
 
 ## Troubleshooting
 
