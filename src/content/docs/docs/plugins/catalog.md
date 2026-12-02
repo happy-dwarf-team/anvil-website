@@ -17,7 +17,9 @@ release. The page then shows the version and date, the Anvil version the plugin 
 the `symbols.toml` that `symbols` names, or every build without one), and a download button
 with size and SHA-256. You do not repeat these in the Markdown.
 
-This needs a release shaped like those of Bellows and Tongs:
+### What your release needs
+
+A release shaped like those of Bellows and Tongs:
 
 - an asset with a fixed name, `<plugin-id>-windows-x64.zip`, that contains the folder
   `<plugin-id>/` with `plugin.toml`, the DLL and the other files of the plugin;
@@ -27,7 +29,10 @@ This needs a release shaped like those of Bellows and Tongs:
 
 Other names can be set in the frontmatter. A repository made from the
 [template](../first-plugin/#7-release) keeps `plugin.toml` at the root, so it sets
-`manifestPath: plugin.toml`; the template's releases have the fixed name.
+`manifestPath: plugin.toml`. The template's Package step writes the fixed name next to
+`<id>-<version>.zip`. A repository made from the template before that adds a copy under the
+fixed name to that step in `.github/workflows/build.yml`: the release workflow uploads every
+zip in `dist/` and adds it to `SHA256SUMS.txt`.
 
 ## The file
 
