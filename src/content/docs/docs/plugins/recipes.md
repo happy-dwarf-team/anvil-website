@@ -233,6 +233,6 @@ Chinese, Japanese and Korean come from the fonts Windows ships.
 | Keep files between starts | `host.data_dir()`, `anvil/data/<plugin-id>/` |
 | Let the player change something | [`settings.toml`](../manifest/#settingstoml); the Anvil panel shows it |
 | Change what the game does | [Your first plugin](../first-plugin/) and the [Host API](../api/) |
-| Find a function on Steam and GOG | [Steam and GOG](https://github.com/happy-dwarf-team/anvil-plugin-template/blob/main/docs/plugin.md#steam-and-gog) in the template |
+| Find a function on Steam and GOG | [Steam and GOG](../first-plugin/#steam-and-gog) in Your first plugin |
 | Say what your plugin does in multiplayer and ironman | [`affects_gameplay`](../manifest/#ironman-and-multiplayer) |
 | Give it to players | [The Plugins page](../catalog/) and [the Steam Workshop](../workshop/) |
