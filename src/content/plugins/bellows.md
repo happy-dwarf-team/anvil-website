@@ -19,54 +19,64 @@ files and no rule of the game: it does the same work with less waiting. Formerly
 
 ## What you get
 
-All numbers are from the lab, on one computer; yours will differ.
-[Tested and measured](#tested-and-measured) has the details, and you can
-[measure your own](#measure-your-own).
+All numbers are from one lab computer; yours will differ. [Tested and measured](#tested-and-measured)
+has the conditions, and you can [measure your own](#measure-your-own).
 
-- **A faster start.** About 13 seconds instead of 41 with 10 mods, and 22 instead of 85 with
-  Anbennar, on warm starts (not the first after a reboot).
-- **Years pass sooner at speed 5.** With all default settings the year 1720 took about 17 seconds
+- **A faster start.** About 13 seconds instead of 41 to the main menu with 10 mods, and 22 instead
+  of 85 with Anbennar (warm starts, not the first after a reboot).
+- **Years pass sooner at speed 5.** With the default settings the year 1720 took about 17 seconds
   instead of 27.
-- **Faster loading.** "Continue" of a large text save took about 9 seconds instead of 11 with
-  Bellows 1.1, and 1.2 takes off about 2 more.
-- **Slightly faster autosaves** with compressed saves.
-- **The same rules.** The game's logs and loaded content stay the same.
+- **Faster loading.** "Continue" of a 64.5 MB text save took about 9 seconds instead of 11.
+- **Slightly faster autosaves** when saves are compressed.
+- **The same game.** Each module gives the game's own answers and compares a sample of them with
+  the game's code. After a difference it goes back to the game's code.
 
 ## Install
 
-Bellows needs [Anvil](../../docs/install/) 1.28 or newer (Bellows 2.0 to 2.2 ran on Anvil from 1.23,
-and 1.8 on Anvil 1.7 to 1.22). An older Anvil skips Bellows and gives the reason in `anvil/anvil.log`. Its one dependency, the
-standard plugin `anvil-game`, comes with Anvil.
+Bellows needs [Anvil](../../docs/install/) 1.28 or newer, and Anvil's standard plugin
+`anvil-game`, which comes with Anvil. Bellows 2.0 to 2.2 run on Anvil 1.23 or newer. An older
+Anvil skips Bellows and writes the reason to `anvil/anvil.log`.
 
-[Install the plugin](../../docs/install-plugins/) any way you like. There is nothing to set up. The
-first start on a new mod set learns which files that set needs, so the full gain comes from the
+[Install the plugin](../../docs/install-plugins/) from Anvil Manager, the Steam Workshop or the
+release zip. There is nothing to set up.
+
+The first start on a new mod set learns which files that set needs. The full gain comes from the
 second start.
 
 ## Settings
 
-You do not need to change anything. The numbers above are with the default settings.
+You do not need to change anything. The numbers on this page are with the default settings.
 
-**Turn a feature on or off** under Bellows on the **Plugins** page of Anvil Manager, or in the Anvil
-panel. Each feature is one [module](#modules), and its switch is the only one (since Bellows 2.0).
-A module is named `bellows.<module>`, so `anvil/anvil.toml` does the same by hand:
+### Turn a module on or off
+
+Each feature is one [module](#modules) with one switch. Tick or untick it under Bellows on the
+**Plugins** page of Anvil Manager, or in the Anvil panel (Ctrl+Shift+F12). By hand, name the
+module as `bellows.<module>` in `anvil/anvil.toml`:
 
 ```toml
 disabled_modules = ["bellows.frame_pacing"]   # on by default, turned off
 enabled_modules = ["bellows.never_throttle"]  # off by default, turned on
 ```
 
-A module that is off runs no code at all. The choice applies at the next start.
+A module that is off runs no code. The choice applies at the next start.
 
-**A few modules have options**, shown under the module. They apply at the next start, except the
-two of frame pacing: changed in the Anvil panel while frame pacing is on, they apply at once.
+### Module options
 
-| Module | Setting | Default | What it does |
+A few modules have options, shown under the module:
+
+| Module | Setting | Default | Values |
 | --- | --- | --- | --- |
-| Faster memory allocator | `mimalloc_scope` | until the main menu | Or the whole session, which made the simulation about 5% slower |
-| RAM prefetch | `ram_prefetch_budget_mb` | 1024 | Memory for reading ahead during start-up, 64–8192 |
-| Frame pacing at speed 5 | `frame_pacing_interval_ms` | 100 | Time between frames drawn at speed 5, 0–1000; 0 keeps the game's own |
-| Frame pacing at speed 5 | `frame_pacing_input` | `draw` | `draw` shows a frame at once when you press a key or click; `wait` waits for the interval |
+| Faster memory allocator | `mimalloc_scope` | `menu` | `menu`: until the main menu, then the Windows heap. `session`: the whole session, which made the simulation about 5% slower in the lab |
+| RAM prefetch | `ram_prefetch_budget_mb` | 1024 | 64–8192 MB of memory for reading ahead during start-up |
+| Frame pacing at speed 5 | `frame_pacing_interval_ms` | 100 | 0–1000 ms between frames at speed 5. 0, or any value up to the game's 50 ms, keeps the game's own interval |
+| Frame pacing at speed 5 | `frame_pacing_input` | `draw` | `draw`: a frame at once when you press a key or click. `wait`: wait for the interval |
+| Modifier merge index | `modifier_value_scan` | `false` | Prototype: reads one value of a modifier list eight entries at a time |
+| Modifier merge index | `modifier_merge_dense` | `false` | Prototype: adds whole modifier lists eight entries at a time. Both profiles turn it on |
+| Port table | `border_distance_pairs` | `false` | Prototype: works out each pair of countries' border distance once when a save loads. Both profiles turn it on |
 | Save compression | `save_compress_threads` | `false` | `true` compresses large saves on several threads. The save is valid, but its compressed bytes differ from the game's |
+
+Every option applies at the next start, except the two of frame pacing: changed in the Anvil panel
+while frame pacing is on, they apply at once.
 
 By hand, put one line per changed value in `anvil/data/bellows/settings.toml`:
 
@@ -75,304 +85,320 @@ ram_prefetch_budget_mb = 2048
 save_compress_threads = true
 ```
 
-For one start, an environment variable overrides a setting, for example
-`ANVIL_BELLOWS_RAM_PREFETCH_BUDGET_MB=2048`. Every 3.x release keeps the module names, these settings
-and what they mean; see
-[Compatibility](https://github.com/happy-dwarf-team/bellows/blob/main/docs/usage.md#compatibility) in Bellows' docs.
-[`settings.toml`](https://github.com/happy-dwarf-team/bellows/blob/main/plugin/settings.toml) lists
-all of them.
+For one start, an environment variable `ANVIL_BELLOWS_<NAME>` overrides a setting, for example
+`ANVIL_BELLOWS_RAM_PREFETCH_BUDGET_MB=2048`. Anvil logs each override.
+[`settings.toml`](https://github.com/happy-dwarf-team/bellows/blob/main/plugin/settings.toml)
+lists every setting with its description.
 
-## Limitations
+### Settings profiles
 
-- **The first start after a reboot has not been measured** with the plugin, so Bellows makes no
-  claim for it.
-- **It uses up to 1 GB of extra memory** during start-up, and at most a quarter of the memory free
-  at that moment.
-- **The map redraws less often at speed 5:** about 16 instead of 22 times a second while you do
-  nothing. A key press or click still gets a frame at once.
-- **The simulation numbers come from two vanilla saves,** of 1719 and of a late game in 1821, on one
-  computer. Mod sets are not verified yet, apart from one year of Anbennar with `frame_pacing`.
-- **Online-service messages can arrive up to half a second later** in single player at speed 5:
-  `pops_pacing` runs the game's Paradox callbacks (account, friends and chat, the news feed) every
-  500 ms. Achievements, mods and multiplayer are not affected.
-- **Files must not change while the game starts.** A file that a tool writes into the game or mod
-  folders during start-up may be missed until the next start. This matters [to mod
-  authors](#for-mod-authors).
-- **Tested in multiplayer** (2.0.0, 15 November 2026, two games on one computer, `-hardoos`): with
-  its defaults on both computers, a new game stayed in sync for 14 months. When the host started
-  from a text save, `transfer_skip` left the host's copy in place, `save_compress_threads`
-  compressed it (37 MB to 3.1 MB in 0.24 s), and the other player received it and started the
-  game. A save written with `save_compress_threads` in a hosted game loaded again in a new one.
-- **Not tested yet:** a client receiving a save written with `save_compress_threads`, ironman
-  and cloud saves with `save_compress_threads` or `transfer_skip`, a steady speed 5 in
-  multiplayer (on one computer the game slowed itself to 3), and mods.
+Settings profiles come with Bellows 3.0, the next release. The first setting, **Settings
+profile** (`profile`), picks which modules and values apply:
 
-## Troubleshooting
+| Profile | Picked for | Turns on, besides the modules on by default |
+| --- | --- | --- |
+| Automatic (`auto`, the default) | — | The profile made for a mod in your playset, else Default. Anvil Manager and the panel show which one it chose and why |
+| Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `conquer_scan`, `diplo_scan`, `relation_month`, `modifier_reset_once`, `knowledge_index`, `province_view_leak`, `variable_write`; the values `modifier_merge_dense` and `border_distance_pairs` |
+| M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's, plus `province_flag_index`, `variable_read` and `ets_lookup` |
+| Custom (`custom`) | — | Your own choices |
 
-- **Was Bellows loaded?** `anvil/anvil.log` has one line per start with every module and its mode,
-  for example `modules: mimalloc=startup, open_warmup=on, …`. A module shown as `FAILED` turned
-  itself off, and the line above it says why.
-- **Turn one module off** to see whether it causes a problem: untick it under Bellows on the
-  **Plugins** page of Anvil Manager, or add it to `disabled_modules`, for example
-  `disabled_modules = ["bellows.range_witness"]`.
-- **A module you turned on or off before 2.0?** At the first start of 2.0, Anvil moves the choice
-  of your old settings to the module's switch and removes them from `settings.toml`; the log says
-  which. `mimalloc = "on"` (the whole session) and `save_compress_parallel = "on"` are not carried
-  over: choose the whole session and `save_compress_threads` again.
-- **A module you turned off before 1.4 is on again?** Anvil saves only values that differ from the
-  default. If you set `port_table`, `province_modifier_view`, `army_search_memo` or `pops_pacing`
-  to `off` while that was the default, there is no line for it, and 1.4 turns it on. Untick it
-  in the Plugins tab; it applies at the next start.
-- **Not faster?** `open_warmup` and `ram_prefetch` pay off from the second start on a mod set. Each
-  set has its profile in `anvil/data/bellows/profiles/`; deleting that folder makes Bellows learn
-  again. The [Benchmark tab](#measure-your-own) gives a fair number.
-- **A module counted `mismatches` above 0** in the log or in its `.tsv` file in
-  `anvil/data/bellows/`: one of its answers differed from the game's. Modules that compare a sample
-  then go back to the game's code for the session. Please report it with the log and the `.tsv` file.
-- **Reporting a problem:** a
-  [bug report](https://github.com/happy-dwarf-team/bellows/issues/new?template=bug_report.yml) with
-  `anvil/anvil.log` of that start, your `settings.toml`, the mods of the playset, and whether it
-  happens with Bellows removed.
+- Changing any module or option switches to Custom, starting from the profile you were on.
+- Under a profile, your own module lists and values are kept aside, not lost.
+- A mod gets a profile of its own only when a module or value should differ from Default for it.
 
-## For mod authors
+Each module and value a profile turns on passed the lab's check: every call compared with the
+game's own code over a save load and months of play at speed 5, with no difference, and the game
+was not slower.
 
-- **You have nothing to do.** Bellows reads your mod as the game does. `setup.log`, `error.log` and
-  `system.log` are the same with and without it, so a script error shows up as it would without
-  Bellows.
-- **Files must not change while the game starts.** `verifypath_listing` and `exists_index` answer
-  path checks from listings read once during start-up, and `attr_cache` remembers "not found". A
-  file written during loading may be missed, and a deleted one may still be found, until the next
-  start. Edit your files between starts, or turn those modules off while you develop. Once the main
-  menu is up, only `verifypath_session` remains: a file added or deleted in the game or mod folders
-  counts after at most 30 s. Turn it off if you need new files to count at once. Mods in the game's
-  user folder (Documents) are not affected.
-- **Profiles are per mod set,** not per mod version. After an update of your mod the first start
-  may gain a little less.
-- **Large scripted effects** with `$parameter$` and `[[parameter]]` blocks are where
-  `metascript_subst` and `metascript_blocks` save the most: about 10 s of Anbennar's start-up.
+| Profile | Checked on |
+| --- | --- |
+| Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only |
+| M&T 3.0 | Meiou and Taxes 3.0 |
+
+The modules no profile turns on either change what the game writes, are the player's choice, or
+have not been checked enough yet.
+
+### Languages
+
+The Anvil panel and Anvil Manager show the settings' labels and descriptions in French, German,
+Spanish, Simplified and Traditional Chinese, Japanese, Korean and Polish. Native speakers have not
+checked these translations yet; send a correction in an
+[issue](https://github.com/happy-dwarf-team/bellows/issues/new/choose) or a pull request to
+[`plugin/translations/`](https://github.com/happy-dwarf-team/bellows/tree/main/plugin/translations).
+
+### What stays the same in every 3.x release
+
+A `settings.toml` and an `anvil.toml` written for Bellows 3.0 mean the same in every later 3.x
+release. These keep their names, ranges and meaning:
+
+- every module id (`bellows.<module>`);
+- `mimalloc_scope`, `ram_prefetch_budget_mb`, `frame_pacing_interval_ms`, `frame_pacing_input`
+  and `save_compress_threads`;
+- `profile` and the profile ids `default` and `mt3`;
+- the oldest Anvil Bellows needs, 1.28.
+
+A release that changes one of these is a new major version. A minor release can still change a
+module's default, what a profile turns on, and which mods a profile is for; the changelog says so.
+The Diagnostics module's settings, the lines Bellows writes to `anvil/anvil.log`, its Benchmark
+fields and its `.tsv` files can change in any release.
 
 ## Modules
 
-Each feature of Bellows is an Anvil module (`bellows.<module>`), with its switch under Bellows in the
-Plugins tab of Anvil Manager. The groups are only for order.
+The groups only set the order in Anvil Manager. **Default** says when a module is on:
+
+- **on**: on unless you turn it off;
+- **profiles**: turned on by both settings profiles (Default and M&T 3.0);
+- **M&T 3.0**: turned on by the M&T 3.0 profile only;
+- **off**: off until you turn it on.
+
+Bellows 2.2 has no profiles, so there a module marked *profiles* or *M&T 3.0* is off. Modules marked
+**3.0** come with Bellows 3.0. The lab numbers below are medians from one computer; the conditions
+are under [Tested and measured](#tested-and-measured).
 
 ### Start-up
 
-| Module | What it does | Default |
+| Module | Default | What it does |
 | --- | --- | --- |
-| **Faster memory allocator** (`mimalloc`) | A faster memory allocator for the game's C runtime | until the main menu |
-| **File warm-up** (`open_warmup`) | Opens the files the game will need on parallel threads | on |
-| **RAM prefetch** (`ram_prefetch`) | Reads and unpacks the DLC archive members the game will need into memory | on |
-| **Path check cache** (`verifypath_listing`) | Answers the game's path checks from directory listings until the main menu is up | on |
-| **Lookups from listings** (`listing_lookup`) | **Since 2.1 on by default** (off from 1.7 to 2.0). Answers the file system's second look at a mod folder (is the file there, open a file that is not there) from the folder listings Bellows already reads; every existing file is still opened by the game. Needs Path check cache. About 3 s off the start of Anbennar, nothing measurable on the base game | on |
-| **File existence index** (`exists_index`) | Answers "does this file exist?" for the modifier icon check | on |
-| **Trigger profile lookup** (`trigger_intern`) | Looks each trigger up in the game's trigger profile at the end of loading, through a faster index | on |
-| **Parameter substitution** (`metascript_subst`) | Substitutes `$parameter$` placeholders in a single pass | on |
-| **Conditional blocks** (`metascript_blocks`) | Resolves `[[parameter] ...]` blocks in a single pass; matters for mods such as Anbennar | on |
-| **Missing-file cache** (`attr_cache`) | Remembers "file not found" answers during start-up | off |
-| **Keyword cache** (`token_dict_cache`) | Caches the script tokenizer's keyword lookups | on |
+| **Faster memory allocator** (`mimalloc`) | on | A faster memory allocator (mimalloc) for the game until the main menu. Later allocations use the Windows heap |
+| **File warm-up** (`open_warmup`) | on | Opens the files the game will need ahead of it, on parallel threads, from a list learned per mod set. Meant for the first start after a reboot, which has not been measured with the plugin |
+| **RAM prefetch** (`ram_prefetch`) | on | Reads and unpacks the DLC archive members the game will need into memory on worker threads, learned per mod set |
+| **Path check cache** (`verifypath_listing`) | on | Answers the game's file path checks from folder listings until the main menu is up |
+| **Lookups from listings** (`listing_lookup`) | on | When the game looks for a file again in each mod folder, or tries to open one that is not there, answers from the folder listings. The game still opens every existing file. Needs Path check cache. Lab: 3.2 s off the start of Anbennar, nothing measurable on the base game |
+| **File existence index** (`exists_index`) | on | Answers the modifier icons' "does this file exist?" check |
+| **Trigger profile lookup** (`trigger_intern`) | on | Looks up each trigger in the game's trigger profile through an index at the end of loading. Lab: 0.4 s instead of 0.6 s |
+| **Parameter substitution** (`metascript_subst`) | on | Fills `$parameter$` placeholders in scripted effects and triggers in one pass |
+| **Conditional blocks** (`metascript_blocks`) | on | Resolves `[[parameter] ...]` blocks in one pass. Lab: about 10 s of Anbennar's start |
+| **Missing-file cache** (`attr_cache`) | off | Remembers "file not found" answers during start-up. Off because it saves only about 0.1 s next to the other modules |
+| **Keyword cache** (`token_dict_cache`) | on | Caches the script reader's keyword lookups. Lab: about 0.4 s |
+| **Script reader** (`text_lexer`), 3.0 | profiles | Reads script files and saves straight from memory. The tokens are the same |
+| **Localisation index** (`loc_index`), 3.0 | profiles | Finds a localisation key that a mod defines again through an index instead of walking the whole table. The table and the collision report are the same. Lab: Europa Expanded: Renewed started in 40.9 s instead of 62.4 s |
 
 ### Loading
 
-| Module | What it does | Default |
+| Module | Default | What it does |
 | --- | --- | --- |
-| **Dated lists while loading** (`history_add`) | Adds an entry the game just read to a dated list without first walking the whole list. The list comes out the same, and the gain depends on the mods | on |
-| **Checksum after the databases** (`checksum_defer`) | **Since 1.6, off by default.** Starts the game's version checksum (the code next to the version on the main menu) once the databases are loaded, instead of alongside them; the same files and checksum. About 1 s off the start of Anbennar, nothing measurable on the base game | off |
-| **Path checks after start-up** (`verifypath_session`) | Keeps the path check cache answering after the main menu is up, so loading a save finds its textures sooner. A listing is read again once it is 30 s old | on |
+| **Dated lists while loading** (`history_add`) | on | Adds a dated history entry without first walking the whole list. The list is the same. The gain grows with the list: 0.5 s of "Continue" with the lab's 10 mods, almost nothing on the base game |
+| **Number reading** (`fixed_read`), 3.0 | profiles | Reads plain decimal numbers such as `1124.689` in scripts and saves without the C runtime's slow parser. Anything else still goes to the game's code. The values are the same. Matters most for the saves of big mods |
+| **Checksum after the databases** (`checksum_defer`) | off | Starts the version checksum (the code next to the version on the main menu) after the databases load, instead of alongside them. The same checksum, ready before the main menu. Lab: about 1 s off the start of Anbennar, nothing on the base game |
+| **Path checks after start-up** (`verifypath_session`) | on | Keeps the path check cache answering after the main menu is up, so a save loads sooner. A listing is read again once it is 30 s old. Needs Path check cache. Lab: "Continue" of a 64.5 MB save in 6.79 s instead of 8.55 s |
 
 ### Simulation
 
-| Module | What it does | Default |
+| Module | Default | What it does |
 | --- | --- | --- |
-| **Country range check** (`range_witness`) | Answers the country range check from the province that was in range last time | on |
-| **Frame pacing at speed 5** (`frame_pacing`) | At the fastest speed, draws frames every 100 ms instead of 50 ms while you do nothing | on |
-| **Online service pacing** (`pops_pacing`) | **Since 1.4 on by default.** At the fastest speed, runs the game's Paradox online-service callbacks every 500 ms instead of twice a frame | on |
-| **Full speed while minimized** (`never_throttle`) | **Since 1.6, off by default.** While a single-player game runs at speed 5, skips the main loop's waits that the game makes while its window is minimized, so a minimized year takes about 40–60% less time. A visible window does not change | off |
-| **Modifier merge index** (`modifier_merge`) | Adds each country's modifiers to its units with an index instead of a scan; checks every 1,024th merge against the game's code | on |
-| **Port table** (`port_table`) | **Since 1.4 on by default.** Rebuilds a country's table of the nearest port from one list of its ports instead of walking its provinces and relations again for every province of the map; checks every 32nd rebuild against the game's code | on |
-| **Province modifier view** (`province_modifier_view`) | **Since 1.4 on by default.** Reads one value in place instead of copying a province's whole modifier list | on |
-| **AI army search memo** (`army_search_memo`) | **Since 1.4 on by default.** In the AI's daily search for each army, in a path search and when a unit's moves are listed, works out once whether a modifier lets the army ignore forts' zones of control and what its speed modifier is | on |
-| **AI conquest list scan** (`conquer_scan`) | **Since 2.2, a prototype, off by default.** Builds the AI's daily list of provinces worth conquering from the land provinces only, on one thread or on the game's worker pool, whichever has been cheaper lately; the list is the game's. In the lab, by the module's own clocks, about 1 s less a game year on Anbennar from 1444 to 1447 (more in the first months) and nothing on the base game; no timed series yet. Turn it on under Bellows on the **Plugins** page of Anvil Manager | off |
-| **Diplomacy change scan** (`diplo_scan`) | **Since 2.2, a prototype, off by default.** Skips a country's daily check of its relations for changes when nothing in its diplomacy changed since the last check, with the same answers. In the lab, by the module's own clocks, about 0.9 s less a game year on Anbennar and 0.1 s on the base game; no timed series yet. Turn it on under Bellows on the **Plugins** page of Anvil Manager | off |
+| **Country range check** (`range_witness`) | on | Answers the country range check from the province that was in range last time, instead of walking all the country's provinces again. Lab: the year 1720 in 20.6 s instead of 27.6 s |
+| **Frame pacing at speed 5** (`frame_pacing`) | on | At speed 5, while you do nothing, draws frames inside the daily tick every 100 ms instead of every 50 ms, and at once when you press a key or click. The map redraws about 16 instead of 22 times a second. Lab: the year 1445 of Anbennar in 48.42 s instead of 55.42 s |
+| **Online service pacing** (`pops_pacing`) | on | At speed 5 in single player, runs the game's Paradox online-service callbacks every 500 ms instead of twice a frame. Lab: about 1 s less waiting per game year |
+| **Full speed while minimized** (`never_throttle`) | off | While a single-player game runs at speed 5 minimized, skips the game's 100 ms wait per frame. A minimized year takes 40–60% less time and uses more processor (about 1.15 cores instead of 0.5–0.7). A visible window does not change |
+| **Modifier merge index** (`modifier_merge`) | on | Adds large modifier lists (a country's modifiers to each of its units) through an index instead of a scan. Lab: the year 1720 in 19.45 s instead of 20.64 s |
+| **Port table** (`port_table`) | on | Builds a country's nearest-port table from one list of its ports. The table and distances are the game's |
+| **Province modifier view** (`province_modifier_view`) | on | Reads one value from a province's modifiers in place instead of copying the whole list |
+| **AI army search memo** (`army_search_memo`) | on | In the AI's daily search for each army, works out once whether it ignores forts' zones of control and what its speed modifier is |
+| **AI conquest list scan** (`conquer_scan`) | profiles | Prototype. Builds the AI's daily list of provinces worth conquering from the land provinces only, on one thread or the game's worker pool. The list is the game's. Lab, by the module's own clocks: about 1 s less a game year on Anbennar |
+| **Diplomacy change scan** (`diplo_scan`) | profiles | Prototype. Skips a country's daily check of its relations for changes when nothing in its diplomacy changed. Lab, by the module's own clocks: about 0.9 s less a game year on Anbennar, 0.1 s on the base game |
+| **Monthly relation updates** (`relation_month`), 3.0 | profiles | Prototype. Leaves out a monthly relation update (truce, spy network, timed opinions, reparations) only when the game's own tests show it would change nothing. Lab: the 1st of each month about 3% faster on Anbennar |
+| **Single modifier reset** (`modifier_reset_once`), 3.0 | profiles | Prototype. Empties a country's modifier list once per recalculation instead of twice when nothing touched it in between. A few µs per recalculation; no gain in days per second is claimed |
+| **Province flag index** (`province_flag_index`), 3.0 | M&T 3.0 | Prototype. An `every_province` or `any_province` whose limit starts with `has_province_flag` visits only the provinces that may hold the flag, in the game's order |
+| **Script variable read** (`variable_read`), 3.0 | M&T 3.0 | Prototype. Reads a script variable without the two small heap lists the game builds for every read. Lab, Meiou and Taxes: 2 January 1360 in 8.29 s instead of 12.74 s |
+| **Per-thread slot lookup** (`ets_lookup`), 3.0 | M&T 3.0 | Prototype. Finds a thread's own counters without the game's call into `tbb.dll`. Matters for mods with many modifier and variable reads |
+| **Province view icon leak** (`province_view_leak`), 3.0 | profiles | Deletes the hidden modifier icons that an open province view creates on every update and never deletes. Without it the game gets slower the longer you play, most visibly while paused |
+| **Knowledge refresh index** (`knowledge_index`), 3.0 | profiles | Prototype. Answers a country's daily refresh of what it knows of other countries from its lists of cores and claims and a culture-group index, instead of walking every province |
 
 ### Saving
 
-| Module | What it does | Default |
+| Module | Default | What it does |
 | --- | --- | --- |
-| **Save compression** (`save_compress`) | For compressed saves, computes the checksum eight bytes at a time; the file is byte for byte the game's | on |
-| **Skip transfer compression** (`transfer_skip`) | In single player, "Continue" of a text save no longer compresses the file for a multiplayer transfer nobody receives | on |
+| **Save compression** (`save_compress`) | on | For compressed saves, computes the checksum eight bytes at a time. The file is the game's, byte for byte. Lab: an autosave in 0.831 s instead of 0.873 s |
+| **Script variable save** (`variable_write`), 3.0 | profiles | Prototype. Writes a save's `variables={ ... }` blocks in one write per block. The file is the game's, byte for byte. Matters for Meiou and Taxes, whose saves hold millions of variables |
+| **Skip transfer compression** (`transfer_skip`) | on | In single player, "Continue" of a text save no longer compresses the whole file for a multiplayer transfer nobody receives. Hosted multiplayer keeps the copy. Lab: 8.95 s instead of 10.91 s for a 64.5 MB save |
 
 ### For testing
 
-| Module | What it does | Default |
+| Module | Default | What it does |
 | --- | --- | --- |
-| **Diagnostics** (`diagnostics`) | Tools for development: seven timing profiles and a check per module against the game's own code. Each is a setting of this module, off until chosen; with the module off, none of their code runs | off |
+| **Diagnostics** (`diagnostics`) | off | Lab tools: ten timing profiles and probes, and a check against the game's own code for most modules. Each is a setting of this module, off until chosen. A check makes its module slower |
 
-[Using Bellows](https://github.com/happy-dwarf-team/bellows/blob/main/docs/usage.md#modules) describes each module in full.
+How each module works and how it checks itself:
+[design notes](https://github.com/happy-dwarf-team/bellows/blob/main/docs/design.md).
+
+## Limitations
+
+- **The map redraws less often at speed 5:** about 16 instead of 22 times a second while you do
+  nothing (`frame_pacing`). A key press or click still gets a frame at once.
+- **Online-service messages can arrive up to 500 ms later** in single player at speed 5
+  (`pops_pacing`): Paradox account, friends and chat, telemetry and the news feed. Achievements,
+  Workshop mods and multiplayer are not affected.
+- **Up to 1 GB of extra memory** during start-up, and at most a quarter of the memory free at
+  that moment (`ram_prefetch_budget_mb`).
+- **Files must not change while the game starts.** A file written into the game or mod folders
+  during start-up may be missed until the next start. See [For mod authors](#for-mod-authors).
+- **The first start after a reboot has not been measured** with the plugin, so Bellows makes no
+  claim for it.
+- **The simulation was timed on few saves:** the base game (1720 and 1821), Anbennar (1445) and,
+  for `variable_read`, Meiou and Taxes (1360), on one computer.
+
+## Multiplayer and ironman
+
+Bellows stays on in both. Every module declares that it changes no gameplay, so Anvil keeps it on
+in multiplayer and ironman ([what each plugin does](../../docs/multiplayer-ironman/)).
+
+| Date | Bellows | Test | Result |
+| --- | --- | --- | --- |
+| 15 Nov 2026 | 2.0.0, defaults, on both computers | A new game for 14 months, full out-of-sync check (`-hardoos`), two games on one computer | In sync. The game slowed itself to speed 3 for the player behind |
+| 15 Nov 2026 | 2.0.0, on both computers | The host started from a 37 MB text save. `transfer_skip` kept the host's copy; `save_compress_threads` compressed it to 3.1 MB in 0.24 s | The other player received it and started the game |
+| 15 Nov 2026 | 2.0.0, host alone | A save written with `save_compress_threads` in a hosted game | It loaded again in a new hosted game |
+| 9 Nov 2026 and earlier | 0.17.0, the code of 1.3.0 and a build of 1.4, host only | 233, 231 and 203 game days on one save of 1444, the usual out-of-sync check | Nothing reported |
+
+**Not tested yet:** a client receiving a save written with `save_compress_threads`; ironman and
+cloud saves with `save_compress_threads` or `transfer_skip`; a steady speed 5 in multiplayer; mods
+in multiplayer.
+
+## Troubleshooting
+
+- **Was Bellows loaded?** `anvil/anvil.log` has one line per start with every module and its
+  mode, for example `modules: mimalloc=startup, open_warmup=on, …`. A module shown as `FAILED`
+  turned itself off; the line above it says why, and the game went on without it.
+  `listing_lookup` shows `off` while `verifypath_listing` is off. When Anvil skips the whole plugin
+  (another game build, an unapproved Workshop version), the log and the Anvil panel say so, and the
+  game starts without Bellows.
+- **Does one module cause the problem?** Untick it under Bellows on the **Plugins** page of Anvil
+  Manager, or add it to `disabled_modules` in `anvil/anvil.toml`, for example
+  `disabled_modules = ["bellows.range_witness"]`. It applies at the next start.
+- **Not faster?** `open_warmup` and `ram_prefetch` pay off from the second start on a mod set.
+  Each mod set has its profile in `anvil/data/bellows/profiles/`; deleting that folder makes
+  Bellows learn again. The [Benchmark tab](#measure-your-own) gives a fair number.
+- **A module counted `mismatches` above 0** in the log or in its `.tsv` file in
+  `anvil/data/bellows/`: one of its answers differed from the game's. The module went back to the
+  game's code for the rest of the session. Please report it with the log and the `.tsv` file.
+- **Reporting a problem:** open a
+  [bug report](https://github.com/happy-dwarf-team/bellows/issues/new?template=bug_report.yml) with
+  `anvil/anvil.log` of that start, `anvil/data/bellows/settings.toml`, the mods of the playset, and
+  whether it happens with Bellows removed. To ask first, post in `#help-and-bugs` on the team's
+  [Discord server](https://discord.happydwarf.dev/) with the Bellows tag.
+
+## Updating from an older version
+
+- **From 2.x to 3.0:** update Anvil to 1.28 or newer first. Bellows 3.0 starts on the Automatic
+  profile, also for a player who changed a module or a setting in 2.x. To keep those choices,
+  choose **Custom** as the settings profile.
+- **From 1.x to 2.0 or newer:** at the first start Anvil moves your choices to the modules'
+  switches and removes those lines from `settings.toml`; `anvil/anvil.log` says which. A module
+  you set to `off` stays off, and one that is off by default and that you set to `on` or `verify`
+  stays on. Choose these two again: the whole session for the memory allocator (was
+  `mimalloc = "on"`) and `save_compress_threads = true` (was `save_compress_parallel = "on"`). A
+  profile set to `on` (`tick_profile = "on"` and the like) warns at every start until you set it
+  to `true` or remove the line. A 1.x variable such as `ANVIL_BELLOWS_EXISTS_INDEX=off` does
+  nothing now; use `disabled_modules`.
+- **A module you turned off before 1.4 is on again?** Anvil saves only values that differ from
+  the default. If you set `port_table`, `province_modifier_view`, `army_search_memo` or
+  `pops_pacing` to `off` while that was their default, no line was kept, and 1.4 turned them on.
+  Untick them on the **Plugins** page.
+- **From 0.7.0 or earlier:** `anvil/data/bellows/config.toml` and the `EU4SB_<NAME>` variables
+  are no longer read; `anvil/anvil.log` notes the old file at each start. Choose your settings
+  again in Anvil Manager, then delete the file.
+- **From EU4 Startup Boost** (the old name, plugin id `eu4-startup-boost`, up to 0.5.0): Anvil
+  does not load the old plugin. Delete `anvil/plugins/eu4-startup-boost/` and
+  `anvil/data/eu4-startup-boost/`, then install Bellows. It learns the start-up profiles again at
+  the first start of each mod set.
+
+## For mod authors
+
+- **You have nothing to do.** Bellows reads your mod as the game does and gives the game's own
+  answers. `setup.log`, `error.log` and `system.log` are the same with and without it (the lab
+  compares them in every start-up series), so a script error shows up as it would without Bellows.
+- **Files must not change while the game starts.** `verifypath_listing` and `exists_index` answer
+  path checks from listings read once during start-up, and `attr_cache` (off by default)
+  remembers "not found". A file written during start-up may be missed, and a deleted one may still
+  be found, until the next start. Edit your files between starts, or turn those modules off while
+  you develop.
+- **After the main menu is up,** only `verifypath_session` keeps answering: a file added or deleted
+  in the game or mod folders counts after at most 30 s. Turn it off if new files must count at
+  once. Mods in the game's user folder (Documents) are not affected.
+- **Start-up profiles are per mod set** (the enabled mods in `dlc_load.json` and the game build),
+  not per mod version. After an update of your mod, the next start adds the new files and drops
+  the removed ones, so it may gain a little less.
+- **Large scripted effects and triggers** with `$parameter$` and `[[parameter]]` blocks are where
+  `metascript_subst` and `metascript_blocks` save the most: about 10 s of Anbennar's start.
 
 ## Tested and measured
 
-### Start-up
+Every series ran on one lab computer with the original `eu4.exe` 1.37.5 (Steam), in interleaved
+runs. The full record, with every run, the statistics and what was not measured:
+[Bellows measurements](https://github.com/happy-dwarf-team/bellows/blob/main/docs/measurements.md).
 
-Source: [Bellows measurements](https://github.com/happy-dwarf-team/bellows/blob/main/docs/measurements.md#start-up-with-10-mods). EU4 1.37.5
-(Steam), 10 UI, graphics and music mods, warm starts to the main menu, the original `eu4.exe`,
-Anvil 1.8.0 and Bellows 0.19.0 with default settings; 5 interleaved starts each, 3 November 2026:
+### Start to the main menu
 
-| Setup | Starts | Median |
-| --- | --- | ---: |
-| Anvil without plugins | 40.99 / 39.73 / 40.81 / 47.69 s | 40.90 s |
-| Anvil + `anvil-game` | 41.36 / 40.63 / 40.48 / 40.80 / 46.91 s | 40.80 s |
-| Anvil + `anvil-game` + Bellows 0.19.0 | 12.76 / 12.49 / 12.47 / 13.31 / 12.81 s | **12.76 s** |
+Warm starts (not the first after a reboot) to `Running application` in `system.log`, default
+settings and start-up profiles learned on an earlier start. Medians of 5 starts per setup.
 
-One start without plugins (55.05 s) ran while a build used the same processor and is left out. The
-game's logs were the same in every round, apart from times and counts. The modules also compared
-about 45,700 answers per start with the game's own code: 0 differences.
+| Mod set | Date, Anvil | Setup | Median |
+| --- | --- | --- | ---: |
+| 10 UI, graphics and music mods | 3 Nov 2026, Anvil 1.8.0 | Anvil without plugins (4 starts) | 40.90 s |
+| | | Anvil + `anvil-game` | 40.80 s |
+| | | Anvil + `anvil-game` + Bellows 0.19.0 | **12.76 s** |
+| Anbennar, Proper 2K UI Enhanced and its Anbennar patch | Oct 2026, Anvil 1.5.2 | Without Anvil | 85.32 s |
+| | | Anvil + `anvil-game` + Bellows 0.14.0 | **22.42 s** |
+| Base game, no mods | 10 Nov 2026, Anvil 1.18.0 | Anvil + `anvil-game` | 24.58 s |
+| | | Anvil + `anvil-game` + Bellows 1.6.0 | **11.69 s** |
 
-### A big mod set: Anbennar
-
-Source: [Bellows measurements](https://github.com/happy-dwarf-team/bellows/blob/main/docs/measurements.md#a-big-mod-set-anbennar).
-Anbennar with Proper 2K UI Enhanced and P2KE Patch - Anbennar, warm starts, Anvil 1.5.2 and Bellows
-0.14.0; 5 interleaved starts each:
-
-| Setup | Starts | Median |
-| --- | --- | ---: |
-| Without Anvil | 85.32 / 87.19 / 84.64 / 85.29 / 86.01 s | 85.32 s |
-| Anvil + `anvil-game` + Bellows 0.14.0 | 22.42 / 21.81 / 21.83 / 22.47 / 23.01 s | **22.42 s** |
-
-### Measure your own
-
-The [Benchmark tab](../../docs/benchmark/) of Anvil Manager runs the game again and again, without
-Bellows and with it, and shows the result. Its times are about 1.5 s longer than those above,
-because they run to the end of start-up. You can then send a report, or copy it into a
-[performance report](https://github.com/happy-dwarf-team/bellows/issues/new?template=performance_report.yml).
+The game's logs were the same with and without Bellows, apart from times and counts. On the 10-mod
+set the modules compared about 45,700 answers per start with the game's code: 0 differences.
 
 ### A year at speed 5
 
-Source: [Bellows measurements](https://github.com/happy-dwarf-team/bellows/blob/main/docs/measurements.md#a-year-at-speed-5). All
-default settings together against the same game without Bellows, with the main thread on one
-processor and 8 workers in both pools. Two years at speed 5: 1720, from the save of Russia of
-17 March 1719 warmed up to 1 January 1720, and the year from 1 March 1821 on an autosave of a late
-game, in observer mode. Anvil 1.13.0, `anvil-game` and Tongs in all three setups. One game per run,
-interleaved, after a check that the processor was idle, 7 November 2026. Bellows 1.3.0 ran once
-with its own defaults and once with the four modules that 1.4 turns on:
+The base game: the year 1720 (the save of Russia of 17 March 1719, warmed up to 1 January 1720) and
+the year from 1 March 1821 (a late autosave, observer mode). The main thread on one processor,
+8 workers in both pools, Anvil 1.13.0, 7 November 2026. Medians, with the number of games:
 
-| Setup | Year 1720, median | Year from March 1821, median |
+| Setup | Year 1720 | Year from March 1821 |
 | --- | ---: | ---: |
-| Without Bellows | 27.27 s (24.95–30.86, 6 games) | 34.05 s (33.79–36.81, 3 games) |
-| With Bellows, the defaults of 1.3 | 19.41 s (18.41–20.27, 6 games) | 24.94 s (22.21–25.30, 4 games) |
-| With Bellows, the defaults of 1.4 | **16.86 s** (16.16–17.35, 6 games) | **21.09 s** (19.06–22.19, 4 games) |
+| Without Bellows | 27.27 s (6) | 34.05 s (3) |
+| Bellows 1.3.0, its own defaults | 19.41 s (6) | 24.94 s (4) |
+| Bellows 1.3.0 with the defaults of 1.4 | **16.86 s** (6) | **21.09 s** (4) |
 
-More than a third less in both years. The four modules together took 13.1% off 1720 and 15.4% off
-1821 against the defaults of 1.3; that is for the four together and says nothing about each of
-them. All modules reported 0 differences from the game's own answers. Two games of 1720 in which an
-event held the game paused were thrown out. One machine and two saves: your years will differ.
+Anbennar: a save of Verne of 11 November 1444, the year 1445 at speed 5, the game on processors
+1–7, 6 workers in each pool, Anvil 1.13.0, 7 November 2026, 4 games each:
 
-### Single modules
+| Setup | Year 1445 |
+| --- | ---: |
+| `frame_pacing = "off"` | 55.42 s |
+| `frame_pacing` on (default) | **48.42 s** |
 
-`range_witness` alone, on the save of Russia from 17 March 1719: the year 1720 at speed 5, one game
-per trial, interleaved.
+### Module by module
 
-| Simulated year 1720 | Without `range_witness` | With `range_witness` |
-| --- | ---: | ---: |
-| Trials | 27.29 / 27.58 / 27.91 s | 20.68 / 20.48 / 21.02 / 20.05 s |
-| Average | 27.6 s | **20.6 s** (−25.5%) |
+Each row compares the module off and on, with the rest of the settings the same. Medians unless
+marked.
 
-More than 1.4 million answers compared with the game's own code: 0 differences.
+| Module | What was timed | Off | On | Runs | Date |
+| --- | --- | ---: | ---: | --- | --- |
+| `range_witness` | Year 1720, only this module on (means) | 27.6 s | **20.6 s** | 3 / 4 | 18 Oct 2026 |
+| `frame_pacing` | Year 1720 | 23.4 s | **20.8 s** | 6 / 4 | Oct 2026 |
+| `frame_pacing` | A real key press at speed 5, until handled | 56.8 ms | **21.6 ms** | 53 presses each | 28 Oct 2026 |
+| `modifier_merge` | Year 1720 | 20.64 s | **19.45 s** | 6 / 5 | 1 Nov 2026 |
+| `never_throttle` | Year 1720, window minimized | 82.94 s | **34.37 s** | 5 / 5 | 9 Nov 2026 |
+| `never_throttle` | Year 1445 of Anbennar, window minimized | 107.11 s | **65.26 s** | 5 / 5 | 9 Nov 2026 |
+| `variable_read` | 2 January 1360, Meiou and Taxes | 12.74 s | **8.29 s** | 3 / 3 | 30 Nov 2026 |
+| `listing_lookup` | Start of Anbennar | 22.08 s | **18.86 s** | 5 / 5 | 10 Nov 2026 |
+| `checksum_defer` | Start of Anbennar | 22.09 s | **20.98 s** | 5 / 5 | 9 Nov 2026 |
+| `loc_index` | Start of Europa Expanded: Renewed | 62.40 s | **40.90 s** | 4 / 4 | 26 Nov 2026 |
+| `verifypath_session` | "Continue" of the 1821 save (64.5 MB, 10 mods) | 8.55 s | **6.79 s** | 5 / 5 | 4 Nov 2026 |
+| `history_add` | The same, after `verifypath_session` | 6.79 s | **6.27 s** | 5 / 5 | 4 Nov 2026 |
+| `transfer_skip` | "Continue" of the 1821 save | 10.91 s | **8.95 s** | 5 / 5 | 4 Nov 2026 |
+| `transfer_skip` | "Continue" of a base-game save of 1450 (40.2 MB) | 5.84 s | **4.47 s** | 5 / 5 | 4 Nov 2026 |
+| `save_compress` | Autosave of the 1719 save, compressed | 0.873 s | **0.831 s** | 6 / 6 | 2 Nov 2026 |
+| `save_compress_threads` | The same, on several threads | 0.873 s | **0.612 s** | 6 / 6 | 2 Nov 2026 |
 
-- `frame_pacing`: a year in 20.8 s instead of 23.4 s, and a key press at speed 5 handled after 21 ms
-  instead of 51.5 ms (medians). On Anbennar (a save of Verne from 1444, the year 1445 at speed 5,
-  four games each, interleaved, with the defaults of 1.4): 48.42 s instead of 55.42 s
-  (medians, one computer, one save; see
-  [A year of Anbennar at speed 5](https://github.com/happy-dwarf-team/bellows/blob/main/docs/measurements.md#a-year-of-anbennar-at-speed-5)).
-- `modifier_merge`: the year 1720 in 19.45 s instead of 20.64 s (medians). A save from 1821 took
-  26.2 s against 30.2 s, but late-game years vary by about 3 s, so that is not conclusive.
-- `province_modifier_view` has not been timed alone by game year; it is part of the set above. It
-  compared 12.17 million values with 0 differences.
+On the base game, `listing_lookup` and `checksum_defer` change the start by less than its spread.
+With the window visible, `never_throttle` changes nothing. In the lab's checks the modules' answers
+matched the game's own in every comparison; the counts are in the record.
 
-### Saving
+### Measure your own
 
-`save_compress`, the save of 1719 with `compress_autosave = yes`, 6 autosaves each:
-
-| Autosave of a 62 MB gamestate | Median | Range |
-| --- | ---: | --- |
-| `save_compress` off | 0.873 s | 0.871–0.900 s |
-| `save_compress` on | 0.831 s | 0.823–0.842 s |
-| on, with `save_compress_threads` | **0.612 s** | 0.575–0.637 s |
-
-With `"verify"`, every member of the compressed autosaves was byte for byte what the game's code
-gives (0 differences in 10 members of the save of 1719). A save written with
-`save_compress_threads` loaded in a game without Bellows, and other tools read it.
-
-### Loading
-
-`transfer_skip`, Anvil 1.9.0, five interleaved runs per setting, from the click on "Continue" to the
-game ready:
-
-| Save | No Bellows | `transfer_skip` off | `transfer_skip` on |
-| --- | --- | --- | --- |
-| 1821, text, 64.5 MB, 10 mods | 11.26 s (10.84–11.69) | 10.91 s (10.78–11.06) | **8.95 s** (8.55–9.23) |
-| Vanilla 1450, text, 40.2 MB | 6.11 s (5.70–6.17) | 5.84 s (5.70–6.14) | **4.47 s** (4.35–4.99) |
-
-Logs and the state read after the load are the same with the module on and off. Compressed saves do
-not change.
-
-`verifypath_session` and `history_add` were measured the same way, with Bellows' defaults otherwise,
-4 November 2026:
-
-| Save | Setup | Runs | Median (range) |
-| --- | --- | ---: | --- |
-| 1821, text, 64.5 MB, 10 mods | Bellows 1.1 defaults | 5 | 8.55 s (8.32–8.88) |
-| | + `verifypath_session` | 5 | 6.79 s (6.72–7.09) |
-| | + `history_add` as well | 5 | **6.27 s** (6.13–6.92) |
-| Vanilla 1450, text, 40.2 MB | Bellows 1.1 defaults | 3 | 4.43 s (4.28–4.86) |
-| | + both | 3 | **4.22 s** (4.15–4.40) |
-
-Compared with the game's own code in `verify`: 0 differences in about 650,000 path answers on each
-of the saves of 1719 and 1821, and in 154 million list steps on the save of 1821. Not tested: compressed saves, a
-first load after a reboot, multiplayer.
-
-`checksum_defer` (since 1.6, off by default) was measured on warm starts to the main menu, EU4 1.37.5
-(Steam), Anvil 1.13.0, Bellows' defaults otherwise, 5 interleaved starts each, in two series on
-9 November 2026: on Anbennar 22.09 → 20.98 s and 22.56 → 21.55 s (medians), on the base game
-11.58 → 11.47 s and 11.72 → 11.44 s, which is within the noise there. The game's logs had the same lines and the main menu showed
-the same version code in every start. Not measured: the first start after a reboot, a slow disk,
-multiplayer with the module on.
-
-`listing_lookup` (since 1.7; on by default since 2.1) was measured the same way on 10 November 2026
-(source: [Bellows measurements](https://github.com/happy-dwarf-team/bellows/blob/main/docs/measurements.md#physfs-lookups-from-listings)):
-on Anbennar 22.08 → 18.86 s (medians, the ranges apart), on the base game 11.65 → 11.58 s, which is
-within the noise. The game's logs had the same lines and the main menu showed the same version code
-in every start, and a start with `"verify"` per mod set found 0 differences from the game's own
-answers. Before 2.1 turned it on, a start on Anbennar with the module's check compared about
-100,000 more answers with the game's, again with 0 differences
-([bellows#221](https://github.com/happy-dwarf-team/bellows/pull/221), 17 November 2026). Not
-measured: the first start after a reboot, other mod sets, the GOG build in the game.
-
-### Minimized at speed 5
-
-`never_throttle` (since 1.6, off by default), with the game window minimized for the measured year,
-EU4 1.37.5 (Steam), Anvil 1.13.0, Bellows with the 1.4 defaults otherwise, 5 interleaved games per
-setting, 9 November 2026: the year 1720 of the save of Russia took 34.37 s instead of 82.94 s
-(medians), and the year 1445 on Anbennar 65.26 s instead of 107.11 s. With the window visible the
-medians differ by +1.9% and −3.0%, with overlapping ranges. A minimized game at speed 5 uses more
-processor time per second (about 1.15 cores instead of 0.5–0.7). Not tested: a window covered but not
-minimized, full screen with alt-tab, laptops on battery, multiplayer.
-
-The [design notes](https://github.com/happy-dwarf-team/bellows/blob/main/docs/design.md)
-have every method.
-
-## Upgrading
-
-- **From 1.x to 2.0:** update Anvil to the version under [Install](#install) first. The settings named after each module
-  (`on`, `off`, `verify`) are gone: at the first start Anvil turns a module you had set to `off`
-  off, turns on a module that is off by default and that you had turned on, and removes those lines
-  from `settings.toml`. `verify` is now a check of the Diagnostics module. Not carried over:
-  `mimalloc = "on"` (choose the whole session again) and `save_compress_parallel = "on"` (now the tick box
-  `save_compress_threads`). A profile you set to `on` in 1.x (`tick_profile = "on"` and the like) shows a
-  warning at every start until you remove that line or set it to `true`.
-- **From EU4 Startup Boost or 0.7.0 and earlier:** Bellows 2.0 no longer moves the old settings and
-  profiles. Delete `anvil/plugins/eu4-startup-boost/`, install Bellows and choose your settings
-  again; the profiles are learned again at the first start of each mod set.
+The [Benchmark tab](../../docs/benchmark/) of Anvil Manager starts the game again and again, with
+and without Bellows in turn, and shows the median and spread of each. Its times run to the end of
+start-up, so they are about 1.5 s longer than those above. You can then send the report, or copy
+it into a
+[performance report](https://github.com/happy-dwarf-team/bellows/issues/new?template=performance_report.yml).
 
 ## The name
 
