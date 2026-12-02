@@ -36,8 +36,9 @@ gameplay, and Anvil acts on that.
   `has_dlc = "anvil:<id>"` whether a plugin is on. In multiplayer it is false on every computer,
   as without Anvil, so every computer takes the same branch. Tested in single player only.
 
-None of these tests used `-hardoos`, which compares all 140 checksums of the game state, so they
-do not show that the state stayed identical ([FAQ](../faq/)).
+Apart from the game with Bellows 2.0.0 on both computers, none of these tests used `-hardoos`,
+which compares all 140 checksums of the game state, so they do not show that the state stayed
+identical ([FAQ](../faq/)).
 
 Each plugin's page has the details and the source of each test.
 
