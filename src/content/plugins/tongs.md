@@ -199,7 +199,7 @@ and the timeouts of common clients.
 
 Another Anvil plugin in the game's process can use Tongs without the pipe. `tongs.ui` reads the
 widget tree, and `tongs.navigation` selects a province. See
-[For other plugins](https://github.com/happy-dwarf-team/tongs#for-other-plugins-tongsui) in the
+[For other plugins](https://github.com/happy-dwarf-team/tongs/blob/main/docs/clients.md#for-other-plugins) in the
 README.
 
 ## Tested

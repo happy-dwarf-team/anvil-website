@@ -141,7 +141,7 @@ that sitting.
 ## Tested
 
 All runs were in the lab on one development machine. The
-[README](https://github.com/happy-dwarf-team/hamweard#what-was-tested) has every run.
+[test record](https://github.com/happy-dwarf-team/hamweard/blob/main/docs/testing.md) has every run.
 
 - **Single player on Steam** (1 and 2 November 2026): 12 campaigns in two processes, up to three
   years long, with wars, battles and peace deals. No crash, and each return took 3.5 to 4 seconds.
