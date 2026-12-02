@@ -39,7 +39,7 @@ for the Workshop:
 
 The built plugin in `workshop/anvil/<plugin-id>/` is not in Git: CI copies it there. The
 template's README section
-[Publish to the Steam Workshop](https://github.com/happy-dwarf-team/anvil-plugin-template#publish-to-the-steam-workshop)
+[Publish to the Steam Workshop](https://github.com/happy-dwarf-team/anvil-plugin-template/blob/main/docs/releases.md#publish-to-the-steam-workshop)
 has the exact commands.
 
 ## Set it up once

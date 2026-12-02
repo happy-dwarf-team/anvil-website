@@ -106,7 +106,7 @@ pinyin, and each applies at the next start.
 ## Tested
 
 Source: the plugin's
-[README](https://github.com/happy-dwarf-team/mei#in-game-test-with-translation-mods) and the lab's
+[test record](https://github.com/happy-dwarf-team/mei/blob/main/docs/testing.md#in-game-test-with-translation-mods) and the lab's
 test notes. EU4 1.37.5 (Steam) with Anvil 1.8.0, Mei's default settings and one translation mod
 from the Workshop at a time, on one development machine (2 and 3 November 2026):
 

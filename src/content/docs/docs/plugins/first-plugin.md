@@ -7,8 +7,8 @@ This guide starts from
 [anvil-plugin-template](https://github.com/happy-dwarf-team/anvil-plugin-template), a C++
 plugin for plugin API 2 that hooks a function (the game-speed object), hooks the middle
 of another one (the return to the main menu) and has one setting. Its
-[README](https://github.com/happy-dwarf-team/anvil-plugin-template#readme) is the same
-guide in more detail.
+[docs](https://github.com/happy-dwarf-team/anvil-plugin-template/tree/main/docs) cover the
+files, settings, translations and releases in more detail.
 
 You need Windows x64, Visual Studio 2022 (or its Build Tools) with **Desktop development
 with C++** and its **C++ CMake tools for Windows** (CMake 3.25 or newer), Git, and EU4 1.37.5
@@ -154,7 +154,7 @@ The template's CI builds with warnings as errors, runs `anvil check . --format g
 packages the plugin. Its release workflow uses
 [release-please](https://github.com/googleapis/release-please). First turn on the repository
 settings in the template's
-[CI and releases](https://github.com/happy-dwarf-team/anvil-plugin-template#ci-and-releases):
+[CI and releases](https://github.com/happy-dwarf-team/anvil-plugin-template/blob/main/docs/releases.md#ci-and-releases):
 without them it cannot open its pull request. A commit of a type that releases, such as `feat:`
 or `fix:`, then opens the release pull request. Merging it tags `vX.Y.Z` and creates a **draft**
 release with a zip of the plugin folder, a Workshop mod zip and `SHA256SUMS.txt`, and in a public
