@@ -36,9 +36,23 @@ together with Anvil. Mei does the same job as an Anvil plugin.
 - **Steam status.** The Rich Presence text that Steam friends see reaches Steam in UTF-8, so a
   Chinese country name reads as it should (Steam only).
 
+## Translation mods
+
+Tested in the game with Mei's default settings ([Tested](#tested)):
+
+| Translation mod | Language |
+| --- | --- |
+| [Chinese Language Mod for 1.37](https://steamcommunity.com/sharedfiles/filedetails/?id=2976470733) | Simplified Chinese |
+| [Chinese Language Supplementary Mod for 1.37](https://steamcommunity.com/sharedfiles/filedetails/?id=1999055990), on top of the mod above | Simplified Chinese names |
+| [Traditional Chinese for 1.37.5](https://steamcommunity.com/sharedfiles/filedetails/?id=2437805432) | Traditional Chinese |
+| [Korean Language Mod - stability](https://steamcommunity.com/sharedfiles/filedetails/?id=2714934430) | Korean |
+
+There is no Japanese translation for 1.37 on the Workshop. Mei's Japanese test text drew right.
+
 ## Install
 
-Mei needs [Anvil](../../docs/install/) 1.16 or newer; take the latest.
+Mei needs [Anvil](../../docs/install/) 1.10 or newer; take the latest. Anvil Manager 1.16 or
+newer replaces EU4DLL for you ([below](#if-eu4dll-or-eu4-unicode-patch-is-installed)).
 
 1. [Install Anvil](../../docs/install/) with Anvil Manager.
 2. On Steam, subscribe to [Mei on the Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3832685486)
@@ -73,62 +87,83 @@ together.
 
 ## Settings
 
-The defaults are set for translation mods, so nothing needs configuring. All are on except fuzzy
-pinyin, and each applies at the next start.
+The defaults are set for translation mods, so nothing needs configuring. To change a setting, open
+Mei in the [Anvil panel](../../docs/using-anvil/#the-anvil-panel) (`Ctrl+Shift+F12`) or edit
+`anvil/data/mei/settings.toml`. Each setting applies at the next start.
 
-| Setting | What it does |
-| --- | --- |
-| `utf8_localization` | Keeps the game's text in UTF-8 and draws it. Keep `search` on with it: the game's own search misses accented names |
-| `utf8_scripts` | Reads script files and saves in UTF-8, so names from a supplementary translation mod show |
-| `bundled_fonts` | Uses Mei's fonts where the game would use its own |
-| `utf8_input` | Lets finished Chinese, Japanese and Korean text reach text fields |
-| `utf8_save_names` | Saves keep the country's name and the name you type instead of Latin letters. Needs `utf8_localization` |
-| `cjk_dates` | Dates and the titles of battles, sieges and occupations in the translation's word order. Needs `utf8_localization` |
-| `search` | Chinese and pinyin search |
-| `typo_tolerance` | Full pinyin of 5 or more letters still matches with one typo |
-| `fuzzy_pinyin` | zh/z, ch/c, sh/s, n/l, en/eng and in/ing match each other. Off by default |
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `utf8_localization` | on | Keeps the game's text in UTF-8 and draws it. Keep `search` on with it: the game's own search misses accented names |
+| `utf8_scripts` | on | Reads script files and saves in UTF-8, so names from a supplementary translation mod show. Needs `utf8_localization` |
+| `bundled_fonts` | on | Uses Mei's fonts where the game would use its own. Needs `utf8_localization` |
+| `utf8_input` | on | Lets finished Chinese, Japanese and Korean text reach text fields |
+| `utf8_save_names` | on | Saves keep the country's name and the name you type instead of Latin letters. Needs `utf8_localization` |
+| `cjk_dates` | on | Dates and the titles of battles, sieges and occupations in the translation's word order. Needs `utf8_localization` |
+| `search` | on | Chinese and pinyin search |
+| `typo_tolerance` | on | Full pinyin of 5 or more letters still matches with one letter wrong, missing or added, or two neighbours swapped |
+| `fuzzy_pinyin` | off | zh/z, ch/c, sh/s, n/l, en/eng and in/ing match each other |
+
+A `pinyin.txt` file in Mei's plugin folder adds readings to the search.
+
+With Anvil 1.20 or newer, the Anvil panel and Anvil Manager show these settings in your language:
+French, German, Spanish, Simplified and Traditional Chinese, Japanese, Korean or Polish. Native
+speakers have not checked these translations yet.
 
 ## Limitations
 
-- **IME:** no real IME was used. The tests sent finished text to the window, so the candidate window
-  and the text being composed were not checked.
+### Saves and multiplayer
+
+- **A game without Mei shows Mei's names garbled.** With `utf8_scripts`, a save keeps names in
+  UTF-8, which a game without Mei shows as Latin-1 letters. With `utf8_save_names`, a save's file
+  name is UTF-8. A game with EU4DLL shows the names of saves made with Mei garbled; to go back to
+  EU4DLL, use your old saves. Saves made with EU4DLL keep their names in Mei.
+- **Mei changes no game files**, so the game's checksum stays the same.
+- **Multiplayer was not tested.** Every player needs Mei, or the others see the names garbled. It
+  was not checked whether names can reach the game's checks for out-of-sync games.
+- **Ironman:** Mei stays on (it does not change gameplay). In the tests, two games with the same
+  seed, with and without `utf8_scripts`, differed only in the text of names.
+
+### Text and fonts
+
+- **A character that no font has** shows as `?`.
 - **Japanese kanji** in Mei's own fonts take their Simplified Chinese shapes.
-- **No Japanese translation** for 1.37 was found on the Workshop. Only test text was drawn.
-- **Not checked yet:** a text field of several rows and selecting with a mouse drag.
-- **Korean dates:** with the Korean Language Mod, Mei 0.8.0 keeps the game's order in the top bar
-  (11 11월 1444). The mod writes 년, 월 and 일 in its own letters, which Mei's next release reads
-  ([mei#73](https://github.com/happy-dwarf-team/mei/pull/73); lab test, 15 November 2026). Korean
-  battle titles keep the game's order.
-- **Not ported yet:** the original's own font atlases, which draw from your system's fonts.
-- EU4 1.37.5 on Steam and the GOG builds 1.37.5.2 and 1.37.5.0. On any other build Anvil does not
-  load the plugin.
+- **Fonts from your system:** EU4 Unicode Patch draws extra font atlases from your system's fonts
+  while the game runs. Mei does not.
+- **Korean battle titles** keep the game's order with the Korean Language Mod, which writes the
+  battle prefix in its own letters. Korean dates follow the translation from Mei 0.8.1.
+- **Name order** is not changed. That changes generated characters, so it
+  would be a separate plugin.
+
+### IME and text fields
+
+- **No real IME was used.** The tests sent finished text to the window, so the candidate window
+  was not checked. The text being composed does not show in the field: Mei does not draw it.
+- **Not checked yet:** a text field of several rows, selecting with a mouse drag, and long play.
+
+### Game builds
+
+EU4 1.37.5 on Steam and the GOG builds 1.37.5.2 and 1.37.5.0. On any other build Anvil does not
+load the plugin.
 
 ## Tested
 
-Source: the plugin's
-[test record](https://github.com/happy-dwarf-team/mei/blob/main/docs/testing.md#in-game-test-with-translation-mods) and the lab's
-test notes. EU4 1.37.5 (Steam) with Anvil 1.8.0, Mei's default settings and one translation mod
-from the Workshop at a time, on one development machine (2 and 3 November 2026):
+In the lab, on one development machine, with Mei's default settings and Mei's fonts in a local mod.
+Source: Mei's [test record](https://github.com/happy-dwarf-team/mei/blob/main/docs/testing.md) and
+[changelog](https://github.com/happy-dwarf-team/mei/blob/main/CHANGELOG.md).
 
-- [Chinese Language Mod for 1.37](https://steamcommunity.com/sharedfiles/filedetails/?id=2976470733)
-  (Simplified Chinese): the main menu, the country selection, the map and messages in Chinese,
-  wrapped; a year of play without a crash; the pinyin `falanxi` finds 法兰西. The same on the GOG
-  build (3 November 2026, Mei 0.2's code, Anvil 1.9's). Without Mei's line breaks the game crashed
-  when the country selection opened.
-- [Chinese Language Supplementary Mod for 1.37](https://steamcommunity.com/sharedfiles/filedetails/?id=1999055990),
-  on top of the mod above (4 November 2026, Mei 0.3's code, Anvil 1.9, Steam and GOG): 229,719
-  script tokens decoded, none rejected; a binary ironman save with the old escapes loads; two
-  seeded games with and without the conversion differ in names only.
-- [Traditional Chinese for 1.37.5](https://steamcommunity.com/sharedfiles/filedetails/?id=2437805432):
-  the menu, the country selection and the map; `yinggelan` finds 英格蘭.
-- [Korean Language Mod - stability](https://steamcommunity.com/sharedfiles/filedetails/?id=2714934430):
-  the menu and the country selection in Korean.
-
-Later features, each in the lab on Steam with the Chinese Language Mod (source: Mei's
-[changelog](https://github.com/happy-dwarf-team/mei/blob/main/CHANGELOG.md)): save names (Mei 0.5,
-9 November 2026: the load menu lists and loads a Chinese-named save; not tested in ironman or on
-GOG) and dates (Mei 0.6, 9 November 2026: the top bar, two battle titles and a siege title; the
-top bar also on the GOG build 1.37.5.2 with Mei 0.8.0, 15 November 2026).
+| Date (2026) | Game, Mei, Anvil | Translation | What was checked | Result |
+| --- | --- | --- | --- | --- |
+| 2–3 Nov | Steam 1.37.5; Anvil 1.8.0 | Chinese Language Mod | menu, country selection, map labels, messages; play from 1444 to 1446; pinyin search | all in Chinese and wrapped, no crash; `falanxi` finds 法兰西. Without Mei's line breaks the game crashed when the country selection opened |
+| 2–3 Nov | Steam 1.37.5; Anvil 1.8.0 | Traditional Chinese | menu, country selection, map; pinyin search | in Traditional Chinese, wrapped; `yinggelan` finds 英格蘭 |
+| 2–3 Nov | Steam 1.37.5; Anvil 1.8.0 | Korean Language Mod | menu and country selection | in Korean |
+| 3 Nov | GOG 1.37.5.2; Mei 0.2's code; Anvil 1.9's | Chinese Language Mod | the same as on Steam | the same |
+| 4 Nov | Steam 1.37.5 and GOG 1.37.5.2; Mei 0.3's code; Anvil 1.9 | Chinese Language Mod and its supplementary mod | names in scripts and saves | 229,719 script tokens decoded, none rejected; a binary ironman save with the old escapes loads; two seeded games with and without the conversion differ in names only |
+| 4 Nov | Steam 1.37.5 and GOG 1.37.5.2; Anvil 1.9 | Chinese Language Mod and its supplementary mod | a text field: select, undo, redo, cut, copy, paste | each works by character |
+| 9 Nov | Steam 1.37.5; Mei 0.5 | Chinese Language Mod | save names | the load menu lists and loads a Chinese-named save. Not tested in ironman or on GOG |
+| 9 Nov | Steam 1.37.5; Mei 0.6 | Chinese Language Mod | dates and titles | the top bar, two battle titles and a siege title in Chinese order |
+| 15 Nov | Steam 1.37.5; Mei 0.8.0; Anvil 1.23.0 | Chinese Language Mod and its supplementary mod | diplomacy country list | full pinyin, initials, mixed input and one typo find the countries |
+| 15 Nov | GOG 1.37.5.2; Mei 0.8.0; Anvil 1.23.0 | Chinese Language Mod and its supplementary mod | top bar date | `1444年11月11日` |
+| 15 Nov | Steam 1.37.5; Mei with [mei#73](https://github.com/happy-dwarf-team/mei/pull/73) (released in 0.8.1); Anvil 1.23.0 | Korean Language Mod | top bar date | `1444년 11월 11일` (Mei 0.8.0: `11 11월 1444`) |
 
 ## Credits and the name
 
