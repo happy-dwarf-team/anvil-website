@@ -35,8 +35,8 @@ All numbers are from the lab, on one computer; yours will differ.
 
 ## Install
 
-Bellows needs [Anvil](../../docs/install/) 1.23 or newer (Bellows 1.8 ran on Anvil 1.7 to 1.22).
-An older Anvil skips Bellows 2.0 and gives the reason in `anvil/anvil.log`. Its one dependency, the
+Bellows needs [Anvil](../../docs/install/) 1.28 or newer (Bellows 2.0 to 2.2 ran on Anvil from 1.23,
+and 1.8 on Anvil 1.7 to 1.22). An older Anvil skips Bellows and gives the reason in `anvil/anvil.log`. Its one dependency, the
 standard plugin `anvil-game`, comes with Anvil.
 
 [Install the plugin](../../docs/install-plugins/) any way you like. There is nothing to set up. The
@@ -399,7 +399,7 @@ have every method.
 
 ## Upgrading
 
-- **From 1.x to 2.0:** update Anvil to 1.23 or newer first. The settings named after each module
+- **From 1.x to 2.0:** update Anvil to the version under [Install](#install) first. The settings named after each module
   (`on`, `off`, `verify`) are gone: at the first start Anvil turns a module you had set to `off`
   off, turns on a module that is off by default and that you had turned on, and removes those lines
   from `settings.toml`. `verify` is now a check of the Diagnostics module. Not carried over:
