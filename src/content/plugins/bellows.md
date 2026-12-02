@@ -34,7 +34,7 @@ has the conditions, and you can [measure your own](#measure-your-own).
 ## Install
 
 Bellows needs [Anvil](../../docs/install/) 1.28 or newer, and Anvil's standard plugin
-`anvil-game`, which comes with Anvil. Bellows 2.0 to 2.2 run on Anvil 1.23 or newer. An older
+`anvil-game`, which comes with Anvil. Bellows 2.0 to 2.2 run on Anvil from 1.23. An older
 Anvil skips Bellows and writes the reason to `anvil/anvil.log`.
 
 [Install the plugin](../../docs/install-plugins/) from Anvil Manager, the Steam Workshop or the
