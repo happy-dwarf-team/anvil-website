@@ -12,8 +12,8 @@ guide in more detail.
 
 You need Windows x64, Visual Studio 2022 (or its Build Tools) with **Desktop development
 with C++** and its **C++ CMake tools for Windows** (CMake 3.25 or newer), Git, and EU4 1.37.5
-with [Anvil 1.7 or newer installed](../../install/), the first that reads a `symbols.toml`
-for several builds. Run the commands in **Developer PowerShell for VS 2022**: Visual Studio's
+with [Anvil 1.10 or newer installed](../../install/), the first that checks game addresses by
+their `sha256` and `size`. Run the commands in **Developer PowerShell for VS 2022**: Visual Studio's
 CMake is on the `PATH` there, not in a plain PowerShell.
 
 A plugin that needs no game addresses is simpler still; see [Recipes](../recipes/).
