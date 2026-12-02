@@ -41,9 +41,11 @@ This page is a plan, not a promise, and has no dates. Each release is on
 | 1.27 | [Map mode files](../plugins/map-mode-files/) can colour provinces by local autonomy, devastation and trade power, and tell states from territories; plugins read the same values from [the world](../plugins/api/#the-world); a mod's map modes load whenever its plugins do, and a mistake in one file no longer hides the modes after it |
 | 1.28 | Anvil's own plugins and examples state [digests instead of the game's bytes](../plugins/manifest/#digests-instead-of-bytes), and the SDK archive ships the tool that converts a `symbols.toml`; [`anvil check --dump-bytes`](../plugins/manifest/#anvil-check) writes a symbol's bytes from your own `eu4.exe` to a file you keep outside the plugin; a plugin may declare up to [128 modules](../plugins/manifest/); an [innermost function hook](../plugins/api/#chains) lets a plugin answer a whole function while other plugins' hooks of it still run first; a plugin's settings can follow the mods in the playset through profiles, and plugins read that [mod set](../plugins/api/#mod-set) |
 
-**Ports of older native patches** are out: EU4 Menu Patch as [Hamweard](../../plugins/hamweard/)
-([#105](https://github.com/happy-dwarf-team/anvil/issues/105)) and EU4 Unicode Patch as
-[Mei](../../plugins/mei/) ([#104](https://github.com/happy-dwarf-team/anvil/issues/104)).
+**Plugins for what older native patches did** are out: [Hamweard](../../plugins/hamweard/), back
+to the main menu without a restart, building on EU4 Menu Patch
+([#105](https://github.com/happy-dwarf-team/anvil/issues/105)), and [Mei](../../plugins/mei/),
+Chinese, Japanese and Korean text with EU4 Unicode Patch's code
+([#104](https://github.com/happy-dwarf-team/anvil/issues/104)).
 
 ## Still open
 

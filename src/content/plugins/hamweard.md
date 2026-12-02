@@ -1,6 +1,6 @@
 ---
 name: Hamweard
-summary: Back to the main menu without restarting the game. Exit to Menu in a campaign and Back on the country selection screen return to the main menu in the same process. A port of EU4 Menu Patch by VulonLok.
+summary: Back to the main menu without restarting the game. Exit to Menu in a campaign and Back on the country selection screen return to the main menu in the same process.
 tagline: Takes you from a campaign back to the main menu in seconds, without restarting the game.
 repo: https://github.com/happy-dwarf-team/hamweard
 status: released
@@ -191,9 +191,10 @@ fourth campaign of such a series.
 
 ## Credits and the name
 
-Hamweard is a port of [EU4 Menu Patch](https://github.com/YozoraTempest/EU4-Menu-Patch) by VulonLok
-(MIT), which needs a separate EU4DLL-style loader. The research is the original's. The port runs on
-Anvil and also destroys the windows each campaign leaves in the interface, which made a later
-campaign crash in the lab.
+Hamweard builds on the research and code of
+[EU4 Menu Patch](https://github.com/YozoraTempest/EU4-Menu-Patch) by VulonLok (MIT): how to
+return to the menu without a restart, the clean-up sequence and the game's offsets. Thank you!
+Hamweard runs on Anvil instead of an EU4DLL-style loader, and also destroys the windows each
+campaign leaves in the interface, which made a later campaign crash in the lab.
 
 *Hāmweard* is Old English for "homeward": back from a campaign to the main menu as if back home.
