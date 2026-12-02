@@ -23,8 +23,8 @@ it to play.
 - **Time the game** between two dates, to measure how fast it runs.
 - **Use the keyboard and mouse** as a player would, and click widgets and event options by name.
   The window does not need focus. This is off until you allow it.
-- **Drill, split and merge units** as the unit panel's buttons do, from Tongs 0.31. These are inputs
-  too, off until you allow them.
+- **Drill, split and merge units** as the unit panel's buttons do. These are inputs too, off until
+  you allow them.
 - **Run console commands and load saves.** These change the game, and they are off until you
   allow them separately.
 - **An MCP server** for agents such as Claude Code.
@@ -32,7 +32,7 @@ it to play.
 ## Install
 
 Tongs needs [Anvil](../../docs/install/) 1.23 or newer; take the latest. Its one dependency, the
-standard plugin `anvil-game`, comes with Anvil. (Tongs 0.34 and older needed only Anvil 1.7.)
+standard plugin `anvil-game`, comes with Anvil.
 
 1. [Install the plugin](../../docs/install-plugins/) any way you like.
 2. Turn it on: set `enabled = true` under [Settings](#settings). It does nothing until you do.
@@ -47,60 +47,106 @@ standard plugin `anvil-game`, comes with Anvil. (Tongs 0.34 and older needed onl
 
 ## Settings
 
-Everything but the journal is off by default. Change a setting on the **Plugins** page of Anvil Manager, or in
-`anvil/data/tongs/settings.toml`, one `name = value` per line.
+Everything but the journal is off by default. Change a setting on the **Plugins** page of Anvil
+Manager, or in `anvil/data/tongs/settings.toml`, one `name = value` per line. Settings apply at the
+next start.
 
-| Setting | What it allows |
-| --- | --- |
-| `enabled` | Opens the pipe, so that scripts can read the game |
-| `input` | Keyboard and mouse commands, unit commands, and moving the camera and opening province views |
-| `console_allow` | Under **Game calls**: danger commands that game calls may run, for example `"leak"` |
-| `journal` | On by default: writes every command sent on the pipe, with its outcome and the game date, to `anvil/data/tongs/journal/` |
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `enabled` | off | Opens the pipe, so that scripts can read the game |
+| `input` | off | Allows keyboard and mouse commands, unit commands, moving the camera and opening province views |
+| `journal` | on | Writes every command sent on the pipe, with its outcome and the game date, to `anvil/data/tongs/journal/` |
+| `console_allow` | empty | Under **Game calls**: danger commands that game calls may run, separated by commas or spaces, for example `"leak"` |
+| `instance` | empty | Only for [several games on one computer](#several-games-on-one-computer): the pipe becomes `\\.\pipe\tongs-NAME` |
+| `bridge` | off | Under Wine and Proton: also serves the commands on a socket on `127.0.0.1`, for a native Linux client. Needs `enabled`. Ignored on Windows |
+| `bridge_folder` | empty | Under Wine and Proton: where `bridge.json` (the port and a token) goes; empty means `~/.local/state/tongs`. Use a folder only you can enter |
 
-Settings apply at the next start. For one start, a variable such as `ANVIL_TONGS_ENABLED=true`
-overrides a value. A `config.toml` from Tongs 0.12 or older is moved into `settings.toml` on the
-first start.
+To change a value for one start only, set an environment variable `ANVIL_TONGS_<NAME>`, for
+example `ANVIL_TONGS_ENABLED=true`. The file stays as it is.
+
+### Game calls
 
 Console commands and loading saves are the module **Game calls**, off by default. They **change
-game state**. Turn it on under Tongs in Anvil Manager or the Anvil panel, or with
-`enabled_modules = ["tongs.game_calls"]` in `anvil/anvil.toml`. Its ironman and multiplayer switches
-are Anvil's own opt-ins for it. Tongs 0.34 and older had the settings `game_calls`,
-`game_calls_ironman` and `game_calls_multiplayer` instead; the first start with Tongs 0.35 moves
-your choices to the module, so game calls stay as you had them.
+game state**. Turn it on under Tongs in Anvil Manager or the Anvil panel, or in `anvil/anvil.toml`:
+
+```toml
+enabled_modules = ["tongs.game_calls"]
+```
+
+To allow game calls in ironman or multiplayer, see [Multiplayer and ironman](#multiplayer-and-ironman).
+
+### Several games on one computer
+
+Give each game its own `instance`, for example `host` and `guest`, in its settings file or with
+`ANVIL_TONGS_INSTANCE=guest` for one start. Point each client at its game with
+`TONGS_INSTANCE=guest` or `--instance guest`.
+[Two games on one computer](https://github.com/happy-dwarf-team/tongs/blob/main/docs/two-games.md)
+sets up two copies (GOG and Steam) with the same playset for one multiplayer game, on Linux and
+Windows.
+
+### Languages
+
+The Anvil panel and Anvil Manager show the settings and Tongs' description in French, German,
+Spanish, Simplified and Traditional Chinese, Japanese, Korean or Polish. These translations are
+drafts that native speakers have not checked yet. Corrections are welcome in an
+[issue](https://github.com/happy-dwarf-team/tongs/issues/new/choose) or a pull request.
+
+## Multiplayer and ironman
+
+**Anvil suspends Tongs in an ironman or multiplayer game.** Keyboard and mouse input acts on the
+game as a player's would, and game calls change it, so Tongs is marked as changing gameplay
+([what each plugin does](../../docs/multiplayer-ironman/)). While it is suspended:
+
+- its hooks are out of the game;
+- input commands (except `release`) and game calls answer with an error;
+- reads go on.
+
+You can allow it there in Anvil Manager or in `anvil/anvil.toml`. Game calls need an entry of
+their own:
+
+```toml
+allow_ironman = ["tongs", "tongs.game_calls"]      # Tongs and its game calls in ironman
+allow_multiplayer = ["tongs", "tongs.game_calls"]  # likewise in multiplayer
+```
+
+- **Loading an ironman save:** `save load` does it only from an ironman game that allows game
+  calls, because the game writes the save as it loads it.
+- **Pause and speed in multiplayer:** `pause`, `resume` and `speed` press the top bar's buttons,
+  which post the same commands as a player's click. Space does not pause a multiplayer game with
+  more than one player. This is read from the game's code and not tried with a second player.
 
 ## Limitations
 
-- **Marked as changing gameplay.** Keyboard and mouse input acts on the game as a player's would.
-  So in an ironman or multiplayer game Anvil suspends Tongs: input and console commands answer
-  with an error, and reads go on. You can [allow it there](../../docs/multiplayer-ironman/);
-  console commands then also need the Game calls module allowed there
-  (`allow_ironman = ["tongs", "tongs.game_calls"]`, likewise for multiplayer). From Tongs 0.35
-  `save load` loads an ironman save only from an ironman game that allows game calls.
-- **Not verified yet:** suspension in a live multiplayer game, pause and speed with a second
-  player, keyboard layouts with an IME, the game's copy and paste keys, and the Workshop mod in
-  the game. Text fields, the French, German and Polish layouts, clicks on the map and a minimized
-  window were tried in the game.
 - **Text fields are the game's own.** Home and End select to the start or the end of the text;
   the game has no Shift+arrow selection and no Ctrl+A.
 - **A minimized window** takes no keys or clicks: those commands answer an error and send
   nothing. Reads, the speed buttons and opening a province go on.
 - **No dragging.** There is no command for it yet.
-- After a load from the in-game menu, that menu stays open and the speed keys do nothing until
-  it is closed.
-- Waits end after 1 hour by default. `timeout=S` raises that to at most 14,400 s.
+- **After a load from the in-game menu,** that menu stays open and the speed keys do nothing until
+  it is closed. `save load` leaves no menu.
+- **Waits end after 1 hour** by default. `timeout=S` raises that to at most 14,400 s.
 
 ## Safety
 
-- **Local only.** Only programs of the Windows user running the game can connect. There is no
-  network listener.
-- **Without the Game calls module it never writes game state.** Keys, text and mouse buttons go into the
-  game's own SDL input queue, as a player's would.
+- **Local only.** Only programs of the Windows user running the game can connect, and remote
+  clients are refused. There is no network listener, except the `bridge` socket under Wine, which
+  is off by default, listens on `127.0.0.1` only, and takes a client of the same Linux user with the token from `bridge.json`.
+- **Clients check the pipe.** The Python client and the MCP server refuse a pipe that another
+  Windows user created under Tongs' name.
+- **Without the Game calls module it never writes game state.** Keys, text and mouse buttons go
+  into the game's own SDL input queue, as a player's would. Widget clicks and event choices are
+  mouse clicks too.
 - **Console commands are limited.** `enable_all_commands` and the achievement and social commands
-  are always refused, other dangerous ones unless `console_allow` lists them. Every call is logged
-  and counted, so a measurement can reject a run with one in it.
-- **Screenshots** are written only to `anvil/data/tongs/screenshots/`. The newest 100 are kept.
-- **The command journal** is written only to `anvil/data/tongs/journal/`, a file per game start,
-  the newest 20 kept. Nothing of it goes into the game, its saves or multiplayer.
+  are always refused, other dangerous ones unless `console_allow` lists them. Every game call and
+  every refusal is logged with the command, the pipe instance and the game date, and counted, so a
+  measurement can reject a run with one in it.
+- **Game text is data.** Text from the game and its mods (widgets, events, names, `error.log`)
+  reaches a client as it is. An agent should treat it as data, not as instructions; the MCP server
+  tells agents so.
+- **Files.** Screenshots go only to `anvil/data/tongs/screenshots/` (the newest 100 are kept). The
+  command journal goes only to `anvil/data/tongs/journal/`, one file per game start (the newest 20
+  are kept). Nothing of either goes into the game, its saves or multiplayer. Tongs reads
+  `error.log` without locking it, so the game can still write, move or delete it.
 - **Changes to game code.** With `enabled = true`, Tongs adds a hook that only counts the frames
   drawn inside a game update. With `input = true` it also hooks the interface's cursor query, so
   the game sees the pointer where the mouse commands set it; the real cursor does not move.
@@ -118,41 +164,51 @@ one line. Up to 8 clients can connect at once, so one can wait in `run_until` wh
 | `input` | `pause`, `resume`, `speed`, `run_until`, `key`, `text`, `move`, `click`, `scroll`, `release`, `ui click`, `event choose`, `unit drill`, `unit split`, `unit merge`, `province open`, `province goto`, `map_mode` |
 | the Game calls module | `console`, `save load` |
 
-`wait_until` and `run_until` count the input and console commands of every client meanwhile, and
-report pauses, so a measurement can reject a touched run. `max_pause=S` ends a wait that the game
-keeps paused, for example on an event with a choice. `save load` discards the running game
-without saving. Since 0.32.0 it also loads from the main menu the game starts to, through the
-menu's own Continue, so a test can run several saves on one start of the game.
-
-`units` lists the armies and navies of the player's country, or of another country by tag, with
-their ids. `unit drill start|stop`, `unit split` and `unit merge` take those ids, or `selected` for
-what the player has selected, and post the command the unit panel's button posts, through Anvil's
-`anvil-game` plugin. The answer says how many commands were posted; the game checks each one again
-when it runs it, so read `units` a moment later to see the result. A drill while the country is at
-war, for example, is posted and then dropped, because the game does not offer drilling during a war.
-
-`cursor` says what the game has under its pointer: the widget, the province and the army or navy
-there, read from the game itself rather than from a screenshot. `key` holds Shift, Ctrl and Alt
-too (`key shift+left`, `key ctrl+a`). `journal` says where this start's command journal is: one
-line per command, so a test can be followed and repeated.
-
-From Tongs 0.33, `country` and `province` also list the country's or
-province's flags, with the date each was set, and its variables, as the game's triggers see them.
-Tongs reads them through Anvil's `anvil-game` plugin.
-
-From Tongs 0.34, `country` also lists the events waiting for that country's
-choice: each event's id (the one `event choose` and the event window use), key, title key, province,
-number of options, whether it is hidden, and the date the game chooses for the player.
-
-From Tongs 0.35, `country` also gives the country's diplomacy: its alliances,
-royal marriages, guarantees, military access both ways, subsidies, subjects with their type and
-warnings, each with the countries in it and its dates; its rivals, overlord and subjects; and its
-opinion of the player and the player's of it (the numbers of the diplomacy window), with trust,
-favors and truce. In multiplayer this shows more than a player sees: every country's trust and
-opinions.
-
 The [command reference](https://github.com/happy-dwarf-team/tongs/blob/main/docs/commands.md) has
 every command, key and answer field.
+
+### Timing a run
+
+- `wait_until` and `run_until` count the input and console commands of every client meanwhile,
+  and report pauses, so a measurement can reject a touched run.
+- `max_pause=S` ends a wait that the game keeps paused, for example on an event with a choice.
+- `save load` discards the running game without saving. It also loads from the main menu the game
+  starts to, through the menu's own Continue, so a test can run several saves on one start of the
+  game.
+
+### Reading the world
+
+- `province` and `country` list the province's or country's flags, with the date each was set,
+  and its variables, as the game's triggers see them.
+- `country` lists the events waiting for that country's choice: each event's id (the one
+  `event choose` and the event window use), key, title key, province, number of options, whether
+  it is hidden, and the date the game chooses for the player.
+- `country` gives the country's diplomacy: its alliances, royal marriages, guarantees, military
+  access both ways, subsidies, subjects with their type and warnings, each with the countries in
+  it and its dates; its rivals, overlord and subjects; and its opinion of the player and the
+  player's of it (the numbers of the diplomacy window), with trust, favors and truce. In
+  multiplayer this shows more than a player sees: every country's trust and opinions.
+- `cursor` says what the game has under its pointer: the widget, the province and the army or
+  navy there, read from the game itself rather than from a screenshot.
+- `journal` says where this start's command journal is: one line per command, so a test can be
+  followed and repeated.
+
+Tongs reads flags, variables and units through Anvil's `anvil-game`
+plugin.
+
+### Units
+
+`units` lists the armies and navies of the player's country, or of another country by tag, with
+their ids. `unit drill start|stop`, `unit split` and `unit merge` take those ids, or `selected`
+for what the player has selected. They post the command the unit panel's button posts.
+
+The answer says how many commands were posted. The game checks each one again when it runs it, so
+read `units` a moment later to see the result. For example, a drill while the country is at war is
+posted and then dropped, because the game does not offer drilling during a war.
+
+### Keys
+
+`key` holds Shift, Ctrl and Alt too: `key shift+left`, `key ctrl+a`.
 
 ## Clients
 
@@ -172,6 +228,9 @@ Any program that can open a named pipe can be a client. The repository has two s
       result = game.run_until("1720.1.1")
       print(result["days_per_second"])
   ```
+
+Their options and the Python methods are in
+[Tongs clients](https://github.com/happy-dwarf-team/tongs/blob/main/docs/clients.md).
 
 ## MCP server
 
@@ -198,68 +257,61 @@ and the timeouts of common clients.
 ## For other plugins
 
 Another Anvil plugin in the game's process can use Tongs without the pipe. `tongs.ui` reads the
-widget tree, and `tongs.navigation` selects a province. See
-[For other plugins](https://github.com/happy-dwarf-team/tongs/blob/main/docs/clients.md#for-other-plugins) in the
-README.
+widget tree, and `tongs.navigation` selects a province. Their headers and rules are in
+[For other plugins](https://github.com/happy-dwarf-team/tongs/blob/main/docs/clients.md#for-other-plugins).
+
+## Updating from an older version
+
+- A `config.toml` from Tongs 0.12 or older is moved into `settings.toml` on the first start.
+- Tongs 0.34 and older had the settings `game_calls`, `game_calls_ironman` and
+  `game_calls_multiplayer`. The first start with Tongs 0.35 or newer moves your choices to the
+  Game calls module, so game calls stay as you had them.
 
 ## Tested
 
 All checks ran in the lab on one development machine, on EU4 1.37.5 (Steam) with the original
-`eu4.exe` unless a line says otherwise. Details are in the
+`eu4.exe`, unless the row says otherwise. Details are in the
 [design notes](https://github.com/happy-dwarf-team/tongs/blob/main/docs/design.md) and the
 [MCP README](https://github.com/happy-dwarf-team/tongs/blob/main/mcp/README.md).
 
-- **Agents:** a Claude Code session drove the game through the MCP server with dozens of clicks,
-  keys, speed changes, event choices and console commands (19 October 2026).
-- **Plugin API 2:** with Anvil 1.0, Tongs read the widget tree before and after reloading interface
-  files, and ran console commands. The game did not crash, and the save was unchanged afterwards
-  (20 and 21 October 2026).
-- **Widgets and events:** widget trees in the lobby, in a battle pop-up and in hidden grid boxes;
-  clicks in the lobby and on country shields; event choices (25 October 2026, Anvil 1.3).
-- **`tongs.ui`:** `find` gave the same matches as the pipe's `ui find` over about 16,200 widgets.
-  A cheap `hovered` call took a median of 48 µs (27 October 2026, Anvil 1.5.2,
-  [tongs#87](https://github.com/happy-dwarf-team/tongs/issues/87)).
-- **Sessions:** `session` counted two loads through the in-game menu, and a wait across a load
-  ended with an error (28 October 2026, Anvil 1.5.2,
-  [tongs#115](https://github.com/happy-dwarf-team/tongs/pull/115)).
-- **`max_pause`:** a run that an event paused ended after 5 s of pause instead of waiting for its
-  300 s timeout.
-- **GOG build 1.37.5.2:** one game loaded a save through the interface, ran to a date and read the
-  game; console commands and events were not tried there (2 November 2026).
-- **Ironman:** Anvil suspended Tongs in a live ironman game and reads went on (4 November 2026,
-  Tongs 0.26.0, Anvil 1.9.0).
-- **Units:** in a save of Russia at war, `units` read 62 armies and navies; `unit split` and
-  `unit merge` changed an army as the panel's buttons do; an unknown id, a navy for a drill and units in two provinces were refused; a posted command counted as one input of a
-  wait. Drilling at peace and `selected` with a real selection were not tried in this test
-  (10 November 2026, Tongs 0.31.0 before its release, Anvil 1.18.0,
-  [tongs#180](https://github.com/happy-dwarf-team/tongs/pull/180)).
-- **Input, round 2:** in text fields typing, Backspace, Delete, the arrows, Ctrl+Backspace and a
-  click worked, and Home and End selected as the game's fields do; the German and Polish (214)
-  layouts typed the same characters with `key` and `text`; on land a click selected the
-  province `cursor` named at that point, also right after zooming, and `cursor` named an army
-  that a click then selected; with the window minimized every command answered within 0.2 s.
-  Each start wrote its own command journal (11 November 2026, Tongs 0.32.0 before its release,
-  Anvil 1.19.0, [tongs#183](https://github.com/happy-dwarf-team/tongs/pull/183),
-  [tongs#184](https://github.com/happy-dwarf-team/tongs/pull/184),
-  [tongs#185](https://github.com/happy-dwarf-team/tongs/pull/185)).
-- **Flags and variables:** in a save of Russia in 1719, `country` and `province` gave the same
-  flags, dates and variables as the save the game wrote, for all 3,299 countries and provinces
-  that have any, on Steam and on the GOG builds 1.37.5.2 and 1.37.5.0. With Anvil 1.19 the answer
-  said the lists need Anvil 1.20 (11 and 12 November 2026, Tongs 0.33.0 before its release,
-  Anvil 1.20.0 on GOG and Anvil built from its code just before the release on Steam,
-  [tongs#188](https://github.com/happy-dwarf-team/tongs/pull/188)).
-- **Pending events:** in the same save, with Anvil 1.21.0 on Steam and GOG 1.37.5.2, `country RUS`
-  listed the two events a lab event opened for the player with the same ids as their windows, never the
-  hidden one or the one it fired for an AI; with Anvil built from its code after 1.21.0 it dropped an
-  event once `event choose` chose it. With
-  Anvil 1.20 the answer said the list needs Anvil 1.21 (12 November 2026, Tongs before its release,
-  [tongs#192](https://github.com/happy-dwarf-team/tongs/pull/192)).
-- **Diplomacy:** in the same save, with Anvil 1.22.0 on Steam and GOG 1.37.5.2, `country` for the 88
-  countries that own a province gave the same 402 relations with their dates, 104 rivals, overlords,
-  subjects and 174 opinions, trusts and favors toward the player and back as the save; the diplomacy
-  windows of the Ottomans and Great Britain showed the same opinions, allies, rivals, royal marriage
-  and subjects (13 November 2026, Tongs before its release,
-  [tongs#193](https://github.com/happy-dwarf-team/tongs/pull/193)).
+Tongs versions marked "pre" ran from its code shortly before that release.
+
+| Date (2026) | Tongs, Anvil, game | What was checked | Result |
+| --- | --- | --- | --- |
+| 19 Oct | MCP server, Claude Code | Dozens of clicks, keys, speed changes, event choices and console commands | The agent drove the game |
+| 20–21 Oct | Anvil 1.0 (plugin API 2) | The widget tree before and after reloading interface files; console commands | No crash; the save was unchanged afterwards |
+| 25 Oct | Anvil 1.3 | Widget trees in the lobby, a battle pop-up and hidden grid boxes; clicks in the lobby and on country shields; event choices | Worked |
+| 27 Oct | Anvil 1.5.2 | `tongs.ui`'s `find` against the pipe's `ui find`, over about 16,200 widgets | The same matches ([tongs#87](https://github.com/happy-dwarf-team/tongs/issues/87)) |
+| 27 Oct | Anvil 1.5.2 | The time of a cheap `hovered` call | Median 48 µs |
+| 28 Oct | Anvil 1.5.2 | `session` over two loads through the in-game menu | Both counted ([tongs#115](https://github.com/happy-dwarf-team/tongs/pull/115)) |
+| 28 Oct | Anvil 1.5.2 | A wait across a load | It ended with an error |
+| | | `max_pause` on a run that an event paused | It ended after 5 s of pause, not at its 300 s timeout |
+| 2 Nov | GOG 1.37.5.2 | Loading a save through the interface, running to a date, reading the game | Worked. Console commands and events not tried |
+| 4 Nov | 0.26.0, Anvil 1.9.0 | A live ironman game | Anvil suspended Tongs; reads went on |
+| 10 Nov | 0.31.0 pre, Anvil 1.18.0 | `units` in a save of Russia at war | 62 armies and navies ([tongs#180](https://github.com/happy-dwarf-team/tongs/pull/180)) |
+| 10 Nov | 0.31.0 pre, Anvil 1.18.0 | `unit split` and `unit merge` | They changed an army as the panel's buttons do |
+| 10 Nov | 0.31.0 pre, Anvil 1.18.0 | An unknown id, a navy for a drill, units in two provinces | Refused |
+| 10 Nov | 0.31.0 pre, Anvil 1.18.0 | A posted unit command during a wait | Counted as one input |
+| 11 Nov | 0.32.0 pre, Anvil 1.19.0 | Typing, Backspace, Delete, the arrows, Ctrl+Backspace and a click in text fields | Worked; Home and End selected as the game's fields do ([tongs#183](https://github.com/happy-dwarf-team/tongs/pull/183)) |
+| 11 Nov | 0.32.0 pre, Anvil 1.19.0 | The German and Polish (214) layouts | `key` and `text` typed the same characters |
+| 11 Nov | 0.32.0 pre, Anvil 1.19.0 | Clicks on land, also right after zooming | The click selected the province `cursor` named at that point ([tongs#184](https://github.com/happy-dwarf-team/tongs/pull/184)) |
+| 11 Nov | 0.32.0 pre, Anvil 1.19.0 | `cursor` over an army | It named the army a click then selected |
+| 11 Nov | 0.32.0 pre, Anvil 1.19.0 | Every command with the window minimized | Each answered within 0.2 s |
+| 11 Nov | 0.32.0 pre, Anvil 1.19.0 | The command journal | Each start wrote its own ([tongs#185](https://github.com/happy-dwarf-team/tongs/pull/185)) |
+| 11–12 Nov | 0.33.0 pre; Steam with Anvil built just before 1.20.0, GOG 1.37.5.2 and 1.37.5.0 with Anvil 1.20.0 | `country` and `province` flags and variables in a save of Russia in 1719: all 3,299 countries and provinces that have any | The same flags, dates and variables as the save the game wrote ([tongs#188](https://github.com/happy-dwarf-team/tongs/pull/188)) |
+| 11–12 Nov | 0.33.0 pre, Anvil 1.19 | The same read | The answer said the lists need Anvil 1.20 |
+| 12 Nov | pre, Anvil 1.21.0, Steam and GOG 1.37.5.2 | `country RUS` after a lab event, same save | It listed the two events opened for the player, with the same ids as their windows; never the hidden one or the one fired for an AI ([tongs#192](https://github.com/happy-dwarf-team/tongs/pull/192)) |
+| 12 Nov | pre, Anvil built after 1.21.0 | `country RUS` after `event choose` | The chosen event was dropped |
+| 12 Nov | pre, Anvil 1.20 | The same read | The answer said the list needs Anvil 1.21 |
+| 13 Nov | pre, Anvil 1.22.0, Steam and GOG 1.37.5.2 | `country` for the 88 countries that own a province, same save | The same 402 relations with their dates, 104 rivals, overlords, subjects and 174 opinions, trusts and favors toward the player and back as the save ([tongs#193](https://github.com/happy-dwarf-team/tongs/pull/193)) |
+| 13 Nov | pre, Anvil 1.22.0 | The diplomacy windows of the Ottomans and Great Britain | They showed the same opinions, allies, rivals, royal marriage and subjects |
+
+**Not tried in these tests:** drilling at peace and `selected` with a real selection (10 Nov).
+
+The French keyboard layout was also tried in the game.
+
+**Not tested yet:** suspension in a live multiplayer game, pause and speed with a second player,
+keyboard layouts with an IME, the game's copy and paste keys, and the Workshop mod in the game.
 
 ## The name
 
