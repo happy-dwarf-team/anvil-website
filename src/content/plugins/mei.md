@@ -1,6 +1,6 @@
 ---
 name: Mei
-summary: Chinese, Japanese and Korean text for a translation mod, without the old DLL patch. UTF-8 and EU4DLL encodings, fonts, line breaks, pinyin search and typing. A port of EU4 Unicode Patch by VulonLok.
+summary: Chinese, Japanese and Korean text for a translation mod, without the old DLL patch. UTF-8 and EU4DLL encodings, fonts, line breaks, pinyin search and typing.
 tagline: Shows, wraps, searches and types the text of a Chinese, Japanese or Korean translation mod.
 repo: https://github.com/happy-dwarf-team/mei
 status: released
@@ -132,8 +132,9 @@ top bar also on the GOG build 1.37.5.2 with Mei 0.8.0, 15 November 2026).
 
 ## Credits and the name
 
-Mei is a port of [EU4 Unicode Patch](https://github.com/YozoraTempest/EU4-Unicode-Patch) by VulonLok
-(MIT). The text, search and input logic is the original's, built unchanged from its source.
+Mei uses the text, search and input code of
+[EU4 Unicode Patch](https://github.com/YozoraTempest/EU4-Unicode-Patch) by VulonLok (MIT), built
+unchanged from its source, with our thanks. Mei runs it on Anvil instead of the old DLL patch.
 
 銘 (*mei* in Japanese) is the signature a swordsmith cuts into the tang of a blade. 铭 (*míng*) in
 Chinese and 銘 (*myeong*) in Korean mean "inscription", one character that all three languages
