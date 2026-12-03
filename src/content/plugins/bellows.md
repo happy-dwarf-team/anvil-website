@@ -73,7 +73,7 @@ A few modules have options, shown under the module:
 | Modifier merge index | `modifier_value_scan` | `false` | Prototype: reads one value of a modifier list eight entries at a time |
 | Modifier merge index | `modifier_merge_dense` | `false` | Prototype: adds whole modifier lists eight entries at a time. Both profiles turn it on |
 | Port table | `border_distance_pairs` | `false` | Prototype: works out each pair of countries' border distance once when a save loads. Both profiles turn it on |
-| Save compression | `save_compress_threads` | `false` | `true` compresses large saves on several threads. The save is valid, but its compressed bytes differ from the game's |
+| Save compression | `save_compress_threads` | `false` | `true` compresses large saves on several threads. The save is valid and its contents are the game's, but its compressed bytes differ. The Default profile turns it on |
 
 Every option applies at the next start, except the two of frame pacing: changed in the Anvil panel
 while frame pacing is on, they apply at once.
@@ -98,7 +98,7 @@ profile** (`profile`), picks which modules and values apply:
 | Profile | Picked for | Turns on, besides the modules on by default |
 | --- | --- | --- |
 | Automatic (`auto`, the default) | — | The profile made for a mod in your playset, else Default. Anvil Manager and the panel show which one it chose and why |
-| Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `conquer_scan`, `diplo_scan`, `relation_month`, `modifier_reset_once`, `knowledge_index`, `province_view_leak`, `variable_write`; the values `modifier_merge_dense` and `border_distance_pairs` |
+| Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `conquer_scan`, `diplo_scan`, `relation_month`, `modifier_reset_once`, `knowledge_index`, `province_view_leak`, `variable_write`; the values `modifier_merge_dense`, `border_distance_pairs` and `save_compress_threads` |
 | M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's, plus `province_flag_index`, `variable_read`, `is_number` and `ets_lookup` |
 | Custom (`custom`) | — | Your own choices |
 
@@ -112,7 +112,7 @@ was not slower.
 
 | Profile | Checked on |
 | --- | --- |
-| Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only |
+| Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only. `save_compress_threads` in the game on the base game's compressed autosaves; the saves of the mods and an ironman save were read back through the game's own code in the lab's emulator |
 | M&T 3.0 | Meiou and Taxes 3.0 |
 
 The modules no profile turns on either change what the game writes, are the player's choice, or
@@ -389,6 +389,7 @@ marked.
 | `transfer_skip` | "Continue" of a base-game save of 1450 (40.2 MB) | 5.84 s | **4.47 s** | 5 / 5 | 4 Nov 2026 |
 | `save_compress` | Autosave of the 1719 save, compressed | 0.873 s | **0.831 s** | 6 / 6 | 2 Nov 2026 |
 | `save_compress_threads` | The same, on several threads | 0.873 s | **0.612 s** | 6 / 6 | 2 Nov 2026 |
+| `save_compress_threads` | Autosave of the 1719 save, compressed, with Default's modules | 0.814 s | **0.634 s** | 4 / 4 | 3 Dec 2026 |
 
 On the base game, `listing_lookup` and `checksum_defer` change the start by less than its spread.
 With the window visible, `never_throttle` changes nothing. In the lab's checks the modules' answers
