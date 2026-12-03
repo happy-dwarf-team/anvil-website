@@ -32,7 +32,7 @@ Every Anvil release has an asset `anvil-sdk-windows-x64.zip` with the headers, t
 | `include/anvil/anvil_panel.h` | windows of plugins in the overlay, from `anvil-overlay` |
 | `include/anvil/anvil_input.h` | keys and mouse buttons for plugins, from `anvil-overlay` (1.18) |
 | `include/anvil/anvil_map.h` | map modes of plugins, from the standard plugin `anvil-map` (1.16) |
-| `include/anvil/anvil_script.h` | script effects (1.16) and the day end (1.18), from the standard plugin `anvil-script` |
+| `include/anvil/anvil_script.h` | script effects (1.16, with a block from 1.29), the day end (1.18) and runs of a mod's scripted effects (1.29), from the standard plugin `anvil-script` |
 | `include/anvil/anvil_log_throttle.h` | the messages of the game's logs with their counts, from the standard plugin `anvil-log-throttle` (1.20) |
 | `include/anvil/anvil_benchmark.h` | the start-up benchmark service (C++: `anvil_benchmark.hpp`) |
 | `include/anvil/anvil_modset.h` | the enabled mods and the plugin's settings profile, service `anvil.modset` (1.28) |

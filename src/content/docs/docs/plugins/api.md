@@ -259,6 +259,13 @@ running campaign, with no game addresses of your own. Depend on `anvil-game` wit
 `version = "^1.11.0"`, and treat a NULL service as "not on this build": a port of `anvil-game` to
 a new game build may leave the world out.
 
+The calls answer on the game's main thread after a frame: in a handler of an `anvil-game` event
+or in work for the main thread. From Anvil 1.29 they also answer inside the callbacks
+`anvil-script` makes, a script effect's `execute` and `describe` and the day end. A plugin that
+reads there asks for version 2 of the service (`ANVIL_GAME_WORLD_SERVICE_VERSION_2`, the same
+table), which an older Anvil does not have. See
+[Script effects and the day end](#script-effects-and-the-day-end).
+
 | Call | Gives |
 | --- | --- |
 | `player(&tag)` | The country the game treats as the player's |
@@ -642,9 +649,50 @@ plugins are on:
   scope, and `describe` for the tooltip line. A key is the plugin's id with `-` as `_`, then
   `_<name>`. Example:
   [`hello-script`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/hello-script).
+- **Effects with a block** (from Anvil 1.29, version 2 of `anvil-script.effects`): register the
+  key with the flag `ANVIL_SCRIPT_EFFECT_BLOCK`, and a mod can also write
+  `my_plugin_develop = { amount = 2 note = "the capital" }`. The callbacks get the block's
+  members in the call's `members` and `member_count`, each a name and a value as text, in the
+  file's order. A block takes 32 members, a name of up to 63 bytes and a value of up to 255. A
+  member whose value is itself a block is left out, with one line in `anvil.log`. The same key
+  with a plain value still works. Version 1 of the service refuses the flag.
 - **The day end** (from Anvil 1.18, `anvil-script.day_end`): a callback once a game day, on the
   main thread after the game has finished the day, before it compares checksums in multiplayer,
   with flags for a new month and a new year. Subscribe in the plugin's load.
+- **Reading the world there** (from Anvil 1.29): inside `execute`, `describe` and the day end
+  callback, [the world](#the-world) answers through version 2 of `anvil-game.world`. At the day
+  end it reads the finished day; in `execute` and `describe` a command or a day that is still
+  running. The five calls about one player's screen (`selected_units`, `province_view`,
+  `selected_province`, `province_at`, `unit_at`) still answer `ANVIL_ERROR_WRONG_PHASE` there.
+- **Changing the world there** (from Anvil 1.29, `anvil-script.scripted_effects`): `run` runs a
+  scripted effect of a mod (a file in `common/scripted_effects`) by its name, with up to 16
+  arguments in place of its `$NAME$` words, on a province or on a country. The game's own
+  effects make the change, so the plugin writes nothing to the game's memory. It works only
+  inside the plugin's own `execute` and its own day end callback; anywhere else, also in
+  `describe`, it answers `ANVIL_ERROR_WRONG_PHASE`. A name, a tag or a province the game does
+  not have is `ANVIL_ERROR_NOT_FOUND`. Random effects inside a run draw from a seed the service
+  derives (from the date at a day end, from the effect's scope in an `execute`, then from the
+  run's target), not from the game's random stream.
+
+  ```
+  # the mod: common/scripted_effects/my_plugin.txt
+  my_plugin_add_base_tax = { add_base_tax = $AMOUNT$ }
+  ```
+
+  ```c
+  /* the plugin, inside its execute or its day end callback */
+  const AnvilScriptArgument arguments[] = {{"AMOUNT", "2"}};
+  AnvilScriptRun run = {sizeof run};
+  run.effect = "my_plugin_add_base_tax";
+  run.arguments = arguments;
+  run.argument_count = 1;
+  run.province = call->scope.province;
+  AnvilResult result = scripted->run(self, &run);
+  ```
+
+  The example [`hello-script`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/hello-script)
+  does all of it with a mod of its own: an effect with a block that reads a province, raises its
+  base tax and reads it again, and a day end that acts on the first day of each year.
 - **`has_dlc` for plugins** (from Anvil 1.20, for any plugin, with no code in it): a mod writes
   `has_dlc = "anvil:<id>"` with a plugin's id as its `plugin.toml` writes it, quoted and in
   lowercase. It is true in a single-player campaign when that plugin is loaded and not
@@ -679,9 +727,13 @@ their counts as they happen. Its own script errors panel reads the same table.
   `anvil-sdk` 0.1.8.
 
 In multiplayer every machine runs the same effects and day ends, so the plugin must be on every
-machine and give the same result. While Anvil suspends the plugin, its effects do nothing and its
-callback is not called. Inside both, the world answers `ANVIL_ERROR_WRONG_PHASE`. Depend on
-`anvil-script` with `version = "^1.16.0"` for effects and `"^1.18.0"` for the day end. A
+machine and give the same result: what it runs must not depend on a clock, a file, a setting or
+the local player. While Anvil suspends the plugin, its effects do nothing and its callback is
+not called, so it runs nothing either. Scripted effect runs were tried in single player only;
+no multiplayer game has run with a plugin that uses them. Until Anvil 1.28 the world answers
+`ANVIL_ERROR_WRONG_PHASE` inside both. Depend on
+`anvil-script` with `version = "^1.16.0"` for effects, `"^1.18.0"` for the day end and
+`"^1.29.0"` for an effect with a block and for scripted effect runs. A
 plugin that only wants mods to see it needs no dependency: the player needs Anvil 1.20 or
 newer, and with an older one the gate is false.
 
@@ -762,8 +814,10 @@ anvil::plugin!(Hello);
   where Anvil writes the rest of the chain.
 - `anvil::game`, `anvil::world`, `anvil::commands`, `anvil::camera` (from `anvil-sdk` 0.2:
   `Camera::view` and `Camera::pan`), `anvil::panel`, `anvil::input`,
-  `anvil::map`, `anvil::script` (the day end, and from `anvil-sdk` 0.1.7 the script effects as
-  `anvil::script::Effects`), `anvil::log_throttle` (from `anvil-sdk` 0.1.8) and `anvil::benchmark`
+  `anvil::map`, `anvil::script` (the day end, from `anvil-sdk` 0.1.7 the script effects as
+  `anvil::script::Effects`, and from 0.4.5 `Effects::register_block` and
+  `anvil::script::ScriptedEffects`, with `World::version` saying whether the world answers inside
+  them), `anvil::log_throttle` (from `anvil-sdk` 0.1.8) and `anvil::benchmark`
   wrap the services above; from `anvil-sdk`
   0.1.8 `anvil::world` also reads rulers, flags and variables (`World::monarch`,
   `World::country_flags`, `World::country_variable` and the rest), and from 0.1.9 pending events

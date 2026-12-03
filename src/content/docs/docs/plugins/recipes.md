@@ -218,6 +218,84 @@ The panel is drawn in Anvil's overlay, not in the game's own interface, so it lo
 and not like EU4, and it is not drawn on the OpenGL renderer. Text is UTF-8 in any language;
 Chinese, Japanese and Korean come from the fonts Windows ships.
 
+## A plugin that changes the campaign
+
+From Anvil 1.29 a gameplay plugin can read the campaign and change it with no game addresses of
+its own. The change is made by a scripted effect of a mod, which the game runs, at the two
+points where every machine of a game does the same thing: inside the plugin's own script effect
+and at the day end. The pattern is always the same: read the world, run a scripted effect, read
+again if you need the result.
+
+The example
+[`hello-script`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/hello-script) is
+this recipe as a whole plugin with its mod and a test. Its core is one effect:
+
+```
+# the mod: an event option
+capital_scope = { hello_script_develop = { amount = 2 note = "the capital" } }
+
+# the mod: common/scripted_effects
+hello_script_add_base_tax = { add_base_tax = $AMOUNT$ }
+```
+
+```cpp
+// The plugin: hello_script_develop = { amount = N } in a province scope.
+void develop(void*, const AnvilScriptCall* call) noexcept {
+    AnvilGameProvince before{};
+    before.size = sizeof before;
+    if (g_world->province(call->scope.province, &before) != ANVIL_OK) return;
+
+    char amount[16];
+    std::snprintf(amount, sizeof amount, "%d", amount_of(call));  // the member `amount`, 1 to 10
+    const AnvilScriptArgument arguments[] = {{"AMOUNT", amount}};
+    AnvilScriptRun run{};
+    run.size = sizeof run;
+    run.effect = "hello_script_add_base_tax";
+    run.arguments = arguments;
+    run.argument_count = 1;
+    run.province = call->scope.province;
+    g_scripted->run(g_self, &run);  // the game's add_base_tax makes the change
+}
+```
+
+`amount_of` looks the member `amount` up in `call->members`, after checking that the call's
+`size` covers them, and keeps the number within 1 to 10. A value passed to `run` is a short
+literal text of letters, digits and `_ . : @ -`, so pass a number you made, not a text from the
+file. In the plugin's load:
+
+```cpp
+g_world = host.service<AnvilGameWorldService>(ANVIL_GAME_WORLD_SERVICE, ANVIL_GAME_WORLD_SERVICE_VERSION_2);
+g_scripted = host.service<AnvilScriptScriptedEffectsService>(ANVIL_SCRIPT_SCRIPTED_EFFECTS_SERVICE,
+                                                             ANVIL_SCRIPT_SCRIPTED_EFFECTS_SERVICE_VERSION);
+const auto* effects =
+    host.service<AnvilScriptEffectsService>(ANVIL_SCRIPT_EFFECTS_SERVICE, ANVIL_SCRIPT_EFFECTS_SERVICE_VERSION_2);
+static const AnvilScriptEffect effect{sizeof(AnvilScriptEffect), ANVIL_SCRIPT_EFFECT_BLOCK,
+                                      "hello_script_develop", develop, describe_develop, nullptr};
+effects->register_effect(host.self(), &effect);
+```
+
+`plugin.toml` needs `phase = "early"`, `affects_gameplay = true` and the dependency:
+
+```toml
+[[dependencies]]
+id = "anvil-script"
+version = "^1.29.0"
+```
+
+What to keep in mind:
+
+- The scripted effect lives in the mod, so the game's checksum covers it and a modder can read
+  and change it. The plugin passes only values, which are short literal texts.
+- `run` works only inside the plugin's own `execute` and its own day end callback. In
+  `describe`, which builds the tooltip, it is refused: read there, and say what would happen.
+- In multiplayer every machine runs the effect and the day end. Decide from what the call and
+  the world give you, never from a clock, a file, a setting or the local player. No multiplayer
+  game has run with a plugin that uses scripted effect runs, so test yours before you allow it
+  there with [`allow_multiplayer`](../manifest/#ironman-and-multiplayer).
+- Without the plugin the game logs `Unknown effect type` for the plugin's keys and skips only
+  those lines. A mod can test [`has_dlc = "anvil:<id>"`](../api/#script-effects-and-the-day-end)
+  first.
+
 ## Where to go next
 
 | You want to | See |
@@ -230,6 +308,7 @@ Chinese, Japanese and Korean come from the fonts Windows ships.
 | Colour the map from a mod's flags, variables or modifiers, or by development, with no code | [Map modes from mod files](../map-mode-files/) (Anvil 1.26) |
 | Have the player's armies drill, merge or split, or choose an event's option | [Commands](../api/#commands) (Anvil 1.17) |
 | Give mods an effect of your own, or run once a game day | [Script effects and the day end](../api/#script-effects-and-the-day-end) (Anvil 1.16 and 1.18) |
+| Change the campaign from that effect or at the day end | [A plugin that changes the campaign](#a-plugin-that-changes-the-campaign) (Anvil 1.29) |
 | Keep files between starts | `host.data_dir()`, `anvil/data/<plugin-id>/` |
 | Let the player change something | [`settings.toml`](../manifest/#settingstoml); the Anvil panel shows it |
 | Change what the game does | [Your first plugin](../first-plugin/) and the [Host API](../api/) |
