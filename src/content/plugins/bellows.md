@@ -73,7 +73,7 @@ A few modules have options, shown under the module:
 | Modifier merge index | `modifier_value_scan` | `false` | Prototype: reads one value of a modifier list eight entries at a time |
 | Modifier merge index | `modifier_merge_dense` | `false` | Prototype: adds whole modifier lists eight entries at a time. Both profiles turn it on |
 | Port table | `border_distance_pairs` | `false` | Prototype: works out each pair of countries' border distance once when a save loads. Both profiles turn it on |
-| Save compression | `save_compress_threads` | `false` | `true` compresses large saves on several threads. The save is valid and its contents are the game's, but its compressed bytes differ. The Default profile turns it on |
+| Save compression | `save_compress_threads` | `false` | `true` compresses large saves on several threads. The save is valid and its contents are the game's, but its compressed bytes differ. Both profiles turn it on |
 
 Every option applies at the next start, except the two of frame pacing: changed in the Anvil panel
 while frame pacing is on, they apply at once.
@@ -113,7 +113,7 @@ was not slower.
 | Profile | Checked on |
 | --- | --- |
 | Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only. `save_compress_threads` in the game on the base game's compressed autosaves; the saves of the mods and an ironman save were read back through the game's own code in the lab's emulator |
-| M&T 3.0 | Meiou and Taxes 3.0 |
+| M&T 3.0 | Meiou and Taxes 3.0. `save_compress_threads` in the game on its compressed autosaves |
 
 The modules no profile turns on either change what the game writes, are the player's choice, or
 have not been checked enough yet.
@@ -392,6 +392,7 @@ marked.
 | `save_compress` | Autosave of the 1719 save, compressed | 0.873 s | **0.831 s** | 6 / 6 | 2 Nov 2026 |
 | `save_compress_threads` | The same, on several threads | 0.873 s | **0.612 s** | 6 / 6 | 2 Nov 2026 |
 | `save_compress_threads` | Autosave of the 1719 save, compressed, with Default's modules | 0.814 s | **0.634 s** | 4 / 4 | 3 Dec 2026 |
+| `save_compress_threads` | Autosave of a Meiou and Taxes 3.0 save of 1512 (79 MB compressed), with `mt3`'s modules | 4.666 s | **2.833 s** | 4 / 4 | 3 Dec 2026 |
 
 On the base game, `listing_lookup` and `checksum_defer` change the start by less than its spread.
 With the window visible, `never_throttle` changes nothing. In the lab's checks the modules' answers
