@@ -245,8 +245,8 @@ void develop(void*, const AnvilScriptCall* call) noexcept {
     before.size = sizeof before;
     if (g_world->province(call->scope.province, &before) != ANVIL_OK) return;
 
-    char amount[16];
-    std::snprintf(amount, sizeof amount, "%d", amount_of(call));  // the member `amount`, 1 to 10
+    char amount[16];  // the member `amount`, kept within 1 to 10
+    std::snprintf(amount, sizeof amount, "%d", amount_of(call));
     const AnvilScriptArgument arguments[] = {{"AMOUNT", amount}};
     AnvilScriptRun run{};
     run.size = sizeof run;
@@ -264,15 +264,21 @@ literal text of letters, digits and `_ . : @ -`, so pass a number you made, not 
 file. In the plugin's load:
 
 ```cpp
-g_world = host.service<AnvilGameWorldService>(ANVIL_GAME_WORLD_SERVICE, ANVIL_GAME_WORLD_SERVICE_VERSION_2);
-g_scripted = host.service<AnvilScriptScriptedEffectsService>(ANVIL_SCRIPT_SCRIPTED_EFFECTS_SERVICE,
-                                                             ANVIL_SCRIPT_SCRIPTED_EFFECTS_SERVICE_VERSION);
-const auto* effects =
-    host.service<AnvilScriptEffectsService>(ANVIL_SCRIPT_EFFECTS_SERVICE, ANVIL_SCRIPT_EFFECTS_SERVICE_VERSION_2);
-static const AnvilScriptEffect effect{sizeof(AnvilScriptEffect), ANVIL_SCRIPT_EFFECT_BLOCK,
-                                      "hello_script_develop", develop, describe_develop, nullptr};
+g_world = host.service<AnvilGameWorldService>(
+    ANVIL_GAME_WORLD_SERVICE, ANVIL_GAME_WORLD_SERVICE_VERSION_2);
+g_scripted = host.service<AnvilScriptScriptedEffectsService>(
+    ANVIL_SCRIPT_SCRIPTED_EFFECTS_SERVICE,
+    ANVIL_SCRIPT_SCRIPTED_EFFECTS_SERVICE_VERSION);
+const auto* effects = host.service<AnvilScriptEffectsService>(
+    ANVIL_SCRIPT_EFFECTS_SERVICE, ANVIL_SCRIPT_EFFECTS_SERVICE_VERSION_2);
+static const AnvilScriptEffect effect{
+    sizeof(AnvilScriptEffect), ANVIL_SCRIPT_EFFECT_BLOCK,
+    "hello_script_develop", develop, describe_develop, nullptr};
 effects->register_effect(host.self(), &effect);
 ```
+
+Any of the three services can be `nullptr` (an older Anvil, or a game build on which the
+service is left out), so check each before you use it, as the example does.
 
 `plugin.toml` needs `phase = "early"`, `affects_gameplay = true` and the dependency:
 
