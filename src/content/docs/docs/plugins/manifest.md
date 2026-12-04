@@ -229,7 +229,7 @@ was built from. From Anvil 1.29 `anvil gen` writes the list's **symbols fingerpr
 generated headers, which export it from the DLL (`anvil_symbols_fingerprint`), and Anvil compares
 it with the plugin's `symbols.toml` after it loads the DLL and before it calls
 `anvil_plugin_load`. It covers each symbol's name and kind in order and each value's name and
-constant; addresses, digests, builds, signatures and notes are left out, so a port to another
+constant; addresses, bytes, digests, builds, function types and notes are left out, so a port to another
 build that keeps every constant keeps the DLL.
 
 - Build again after you insert, remove, move or rename a symbol, change its kind or a constant
