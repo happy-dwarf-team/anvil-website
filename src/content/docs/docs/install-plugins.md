@@ -28,7 +28,8 @@ The **Catalog** page of `AnvilManager.exe` lists the team's plugins:
 1. Click **Install** next to the plugin. The Manager names the file, its size and the GitHub
    repository it comes from.
 2. Click **Download**. The Manager installs nothing unless the file's SHA-256 equals the one in
-   the list.
+   the list. From Anvil 1.29 it also refuses a version that the team
+   [withdrew](../plugins-from-mods/#withdrawn-and-harmful-versions).
 3. It shows the plugin's details. Click **Install** again.
 
 When a newer release is listed than the one you have, the button says **Update**. The list comes
@@ -48,7 +49,9 @@ when you click.
 3. Start the game again: the plugin loads from then on.
 
 Anvil asks again after every update of the mod. Until then the version you approved keeps
-working. [Plugins from mods](../plugins-from-mods/) says why.
+working. [Plugins from mods](../plugins-from-mods/) says why. From Anvil 1.29 you can let
+[the team's list](../plugins-from-mods/#the-teams-list) approve the versions it lists, such as the
+team's own plugins, for you.
 
 The Workshop cannot install Anvil itself, so install Anvil first. It does not reach a GOG game
 either; there, use the **Catalog** page.
@@ -60,7 +63,9 @@ either; there, use the **Catalog** page.
 2. In `AnvilManager.exe`, open the **Plugins** page and click **Install a plugin from a zip…**, or
    drop the zip on the window.
 3. The Manager checks the plugin against your game. It shows the name, version, authors, whether
-   the plugin changes gameplay, any problems, and whether Anvil would skip it.
+   the plugin changes gameplay, any problems, and whether Anvil would skip it. From Anvil 1.29 it
+   also says where the files come from, as the [approval prompt](../plugins-from-mods/#why-approval)
+   of a plugin from a mod does.
 4. Click **Install**. The plugin goes to `anvil/plugins/<plugin-id>/`.
 
 ## By hand
@@ -107,14 +112,42 @@ build no plugin knows yet, for example after an EU4 update.
 Change a plugin's settings on the **Plugins** page of the Manager, or in the Anvil panel in the
 game. The plugin's page describes them.
 
-By hand: `anvil/data/<plugin-id>/settings.toml` holds only the values you changed. The defaults
-come from the plugin itself.
+By hand: `anvil/data/<plugin-id>/settings.toml` holds only your own choices: the values you
+changed and, from Anvil 1.29, the switches of the plugin's modules. Everything else comes from the
+plugin itself. Edit it only while the game is closed. The first start of 1.29 writes it in a new
+format, with a backup: see [The first start of Anvil 1.29](../using-anvil/#the-first-start-of-anvil-129).
+
+From Anvil 1.29 a settings file that cannot be read or does not parse is never saved over: the
+plugin runs with its profile's values or its defaults, with a warning, and a change in the panel
+is not saved. Names the plugin does not know stay in the file. The Manager does not save over a file that the
+game, another Manager or an editor saved after it read it: it shows the saved values, and you
+make the change again.
+
+### Settings profiles
+
+From Anvil 1.28 a plugin can bring settings profiles, sets of values for certain mods.
+**Automatic** picks the profile for the mods you have enabled, and you can pick one yourself.
+From Anvil 1.29 a change of your own goes on top of the profile instead of copying it:
+
+- The setting says **changed by you**, with the profile's value (or the default) beside it, and
+  **Reset** gives that value back. A setting or a module that the profile sets says so, as in
+  **set by Default** or **on by Default**.
+- The selector shows **Custom**, with a line such as "Custom: your own choices. They differ from
+  Automatic (Default) in 3 places."
+- Everything you did not change follows the profile, also when an update of the plugin changes the
+  profile or Automatic picks another one for your mods.
+- Choosing **Automatic** or a profile sets your own choices aside, and choosing **Custom** brings
+  them back.
+
+When an update of a plugin brings a profile selector, the values and switches you had stay in
+effect, as your own choices on Automatic.
 
 ## Update a plugin
 
 - **From the Catalog page:** click **Update**. Without the release check, click **Get the current
   list** first; otherwise the Manager compares your plugins with the list it came with.
-- **From the Workshop:** the mod updates by itself. Approve the new version in the panel or the Manager.
+- **From the Workshop:** the mod updates by itself. Approve the new version in the panel or the
+  Manager, or let the team's list approve it (Anvil 1.29).
 - **From a zip:** install the new zip with the Manager. It replaces the old version.
 - **By hand:** delete the plugin's folder in `anvil/plugins/`, then extract the new archive.
 

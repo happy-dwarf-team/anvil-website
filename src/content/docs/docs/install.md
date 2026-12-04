@@ -31,7 +31,10 @@ You need **EU4 1.37.5 for Windows (64-bit) from Steam**, or the **GOG build 1.37
 7. [Check that Anvil runs](#check-that-anvil-runs).
 
 You do not need administrator rights. If Windows refuses access to the game folder, the
-Manager offers to start again as administrator.
+Manager offers to start again as administrator. From Anvil 1.29 it offers **Retry as
+administrator** instead: only that one step (an install, an approval, a saved setting and the
+like) runs as administrator, in a copy of the Manager without a window, and the Manager you use
+keeps your rights.
 
 ### If EU4DLL or EU4 Unicode Patch is installed
 
