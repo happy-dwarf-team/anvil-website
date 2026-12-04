@@ -136,9 +136,18 @@ province, with ROOT the local player's country (in observe mode the observed one
 ```
 player_cores = {
     label = "Player's cores"
-    rule = { trigger = { is_core = ROOT owned_by = ROOT } color = { 46 160 67 } label = "Your core, held by you" }
-    rule = { trigger = { is_core = ROOT } color = { 230 120 30 } label = "Your core, held by another country" }
-    rule = { trigger = { is_subject_of = ROOT } owner = yes color = { 120 120 200 } label = "Your subjects'" }
+    rule = {
+        trigger = { is_core = ROOT owned_by = ROOT }
+        color = { 46 160 67 } label = "Your core, held by you"
+    }
+    rule = {
+        trigger = { is_core = ROOT }
+        color = { 230 120 30 } label = "Your core, held by another country"
+    }
+    rule = {
+        trigger = { is_subject_of = ROOT } owner = yes
+        color = { 120 120 200 } label = "Your subjects'"
+    }
 }
 ```
 

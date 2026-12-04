@@ -97,7 +97,7 @@ from a newer one once they read it from GitHub.
 
 - The **Plugins** page has a **Needs a look** strip above the list, with the plugins that wait for
   you and those withdrawn or harmful. The Manager's sidebar and the panel's tab count them.
-- At each start the game shows one notice, **Anvil · {n} plugins need a look**, with **Review**,
+- At each start the game shows one notice, such as **Anvil · 2 plugins need a look**, with **Review**,
   until you resolve each warning. With notifications off it still shows security problems and
   harmful versions.
 - In the plugin's entry you choose: **Revoke…** (for a plugin you installed yourself **Disable**,

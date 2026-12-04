@@ -863,9 +863,10 @@ plugins are on, and from 1.29 any plugin can ask it the game's own triggers:
   ```c
   /* once the game is ready, on the main thread */
   const AnvilScriptTriggersService *triggers =
-      host->get_service(self, ANVIL_SCRIPT_TRIGGERS_SERVICE, ANVIL_SCRIPT_TRIGGERS_SERVICE_VERSION);
+      host->get_service(self, ANVIL_SCRIPT_TRIGGERS_SERVICE, 1);
   AnvilScriptTrigger *lost_core = NULL;
-  triggers->compile(self, "is_core = ROOT NOT = { owned_by = ROOT }", "lost cores", &lost_core);
+  triggers->compile(self, "is_core = ROOT NOT = { owned_by = ROOT }",
+                    "lost cores", &lost_core);
 
   /* later: is Moskva a core of Russia's that Russia does not hold? */
   AnvilScriptTriggerScope scope = {sizeof scope};
