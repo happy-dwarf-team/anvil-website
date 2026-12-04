@@ -99,7 +99,7 @@ profile** (`profile`), picks which modules and values apply:
 | --- | --- | --- |
 | Automatic (`auto`, the default) | — | The profile made for a mod in your playset, else Default. Anvil Manager and the panel show which one it chose and why |
 | Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `conquer_scan`, `diplo_scan`, `relation_month`, `modifier_reset_once`, `knowledge_index`, `province_view_leak`, `variable_write`; the values `modifier_merge_dense`, `border_distance_pairs` and `save_compress_threads` |
-| M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's, plus `province_flag_index`, `variable_read`, `is_number` and `ets_lookup` |
+| M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's, plus `province_flag_index`, `variable_read`, `is_number`, `ets_lookup` and `timed_modifier_skip` |
 | Custom (`custom`) | — | Your own choices |
 
 - Changing any module or option switches to Custom, starting from the profile you were on.
@@ -113,7 +113,7 @@ was not slower.
 | Profile | Checked on |
 | --- | --- |
 | Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only. `save_compress_threads` in the game on the base game's compressed autosaves; the saves of the mods and an ironman save were read back through the game's own code in the lab's emulator |
-| M&T 3.0 | Meiou and Taxes 3.0. `save_compress_threads` in the game on its compressed autosaves |
+| M&T 3.0 | Meiou and Taxes 3.0. `save_compress_threads` in the game on its compressed autosaves. `timed_modifier_skip` only here: on the base game the lab's series gave no verdict |
 
 The modules no profile turns on either change what the game writes, are the player's choice, or
 have not been checked enough yet.
@@ -204,6 +204,7 @@ are under [Tested and measured](#tested-and-measured).
 | **Script variable read** (`variable_read`), 3.0 | M&T 3.0 | Prototype. Reads a script variable without the two small heap lists the game builds for every read. Lab, Meiou and Taxes: 2 January 1360 in 8.29 s instead of 12.74 s |
 | **Number test** (`is_number`), 3.0 | M&T 3.0 | Prototype. Tells whether a value `export_to_variable` exports is a number in one pass over the text, instead of building a regular expression for every call. Lab, Meiou and Taxes: 397 days from 1512 in 54.77 s instead of 55.95 s |
 | **Per-thread slot lookup** (`ets_lookup`), 3.0 | M&T 3.0 | Prototype. Finds a thread's own counters without the game's call into `tbb.dll`. Matters for mods with many modifier and variable reads |
+| **Timed modifier check skip** (`timed_modifier_skip`), 3.0 | M&T 3.0 | Prototype. Skips a province's daily check for ended timed modifiers while none of them can have ended yet. Lab, Meiou and Taxes: the normal days of 397 days from 1512 in 14.07 s instead of 14.58 s |
 | **Province view icon leak** (`province_view_leak`), 3.0 | profiles | Deletes the hidden modifier icons that an open province view creates on every update and never deletes. Without it the game gets slower the longer you play, most visibly while paused |
 | **Knowledge refresh index** (`knowledge_index`), 3.0 | profiles | Prototype. Answers a country's daily refresh of what it knows of other countries from its lists of cores and claims and a culture-group index, instead of walking every province |
 
@@ -382,6 +383,7 @@ marked.
 | `never_throttle` | Year 1445 of Anbennar, window minimized | 107.11 s | **65.26 s** | 5 / 5 | 9 Nov 2026 |
 | `variable_read` | 2 January 1360, Meiou and Taxes | 12.74 s | **8.29 s** | 3 / 3 | 30 Nov 2026 |
 | `is_number` | 1 January 1512 to 3 February 1513, Meiou and Taxes, with the M&T 3.0 profile's other modules | 55.95 s | **54.77 s** | 4 / 4 | 3 Dec 2026 |
+| `timed_modifier_skip` | The same span's normal days (tick time), with the M&T 3.0 profile's other modules | 14.58 s | **14.07 s** | 4 / 4 | 3 Dec 2026 |
 | `listing_lookup` | Start of Anbennar | 22.08 s | **18.86 s** | 5 / 5 | 10 Nov 2026 |
 | `checksum_defer` | Start of Anbennar | 22.09 s | **20.98 s** | 5 / 5 | 9 Nov 2026 |
 | `loc_index` | Start of Europa Expanded: Renewed | 62.40 s | **40.90 s** | 4 / 4 | 26 Nov 2026 |
