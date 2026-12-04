@@ -32,12 +32,12 @@ Every Anvil release has an asset `anvil-sdk-windows-x64.zip` with the headers, t
 | `include/anvil/anvil_panel.h` | windows of plugins in the overlay, from `anvil-overlay` |
 | `include/anvil/anvil_input.h` | keys and mouse buttons for plugins, from `anvil-overlay` (1.18) |
 | `include/anvil/anvil_map.h` | map modes of plugins, from the standard plugin `anvil-map` (1.16) |
-| `include/anvil/anvil_script.h` | script effects (1.16) and the day end (1.18), from the standard plugin `anvil-script` |
+| `include/anvil/anvil_script.h` | script effects (1.16, with a block from 1.29), the day end (1.18), runs of a mod's scripted effects and the game's own triggers (1.29), from the standard plugin `anvil-script` |
 | `include/anvil/anvil_log_throttle.h` | the messages of the game's logs with their counts, from the standard plugin `anvil-log-throttle` (1.20) |
 | `include/anvil/anvil_benchmark.h` | the start-up benchmark service (C++: `anvil_benchmark.hpp`) |
 | `include/anvil/anvil_modset.h` | the enabled mods and the plugin's settings profile, service `anvil.modset` (1.28) |
-| `bin/anvil.exe` | `anvil gen`, `anvil check` and `anvil port` |
-| `tools/symbols-to-digest.py` | turns the `bytes` of a `symbols.toml` into `sha256`, `size` and `any` before a commit (Python 3.11 or newer; 1.28) |
+| `bin/anvil.exe` | `anvil gen`, `anvil check`, `anvil port` and, from 1.29, `anvil load-test` |
+| `tools/symbols-to-digest.py` | turns the `bytes` of a `symbols.toml` into `sha256`, `size` and `any` before a commit (Python 3.11 or newer; 1.28); from 1.29 `anvil check --fill` does it too |
 | `cmake/` | the `AnvilPlugin` CMake package with `anvil_add_plugin` |
 
 A plugin repository fetches it in `CMakeLists.txt`, pinned by its hash:
@@ -57,11 +57,14 @@ anvil_add_plugin(my_plugin SOURCES src/plugin.cpp)
 
 `anvil_add_plugin` reads `plugin.toml` next to `CMakeLists.txt`, runs `anvil gen` on
 `symbols.toml` and `settings.toml`, builds the DLL with the static C runtime, and lays out
-`build/plugin/<id>/`. It refuses a manifest whose `api` is not the SDK's. It also adds two
+`build/plugin/<id>/`. It refuses a manifest whose `api` is not the SDK's. It also adds these
 targets:
 
 - `my_plugin-check` runs `anvil check` on the plugin folder; with `-DEU4_EXE=<eu4.exe>` it
   also verifies the symbols against the game and rewrites `symbols.lock`.
+- `my_plugin-load-test` (1.29) runs [`anvil load-test`](../manifest/#anvil-load-test) on the built
+  folder: Anvil's loader runs the plugin's load without the game, against `eu4.exe` when
+  `EU4_EXE` is set.
 - `my_plugin-deploy`, with `-DEU4_DIR=<game folder>`, copies the plugin to
   `<game folder>/anvil/plugins/<id>/`.
 
@@ -79,7 +82,8 @@ plugins working.
 - **Rust:** a `cdylib` that depends on the safe crate
   [`anvil-sdk`](https://crates.io/crates/anvil-sdk) and says `anvil::plugin!(MyPlugin);`
   ([Rust](../api/#rust) in the host API). `anvil gen --lang rust` writes `symbols.gen.rs`,
-  usually from `build.rs`. Link the C runtime statically (`-C target-feature=+crt-static`)
+  usually from `build.rs`; from Anvil 1.29 include it in one module of the crate, since it
+  exports the symbols fingerprint. Link the C runtime statically (`-C target-feature=+crt-static`)
   ([`examples/hello-rust`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/hello-rust),
   [`examples/panel-rust`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/panel-rust)).
   The raw bindings are [`anvil-sys`](https://crates.io/crates/anvil-sys).
@@ -133,6 +137,11 @@ symbol and the first differing byte. Host calls take these symbols, never raw ad
 inside `eu4.exe`. A plugin without `symbols.toml` uses no game addresses and loads on every
 build.
 
+From Anvil 1.29 a DLL built with its SDK is also bound to the `symbols.toml` it was built from:
+the generated headers export a fingerprint of the list, and Anvil refuses a DLL built from
+another one, so build again after every change of the file
+([The DLL and its symbols.toml](../manifest/#the-dll-and-its-symbolstoml)).
+
 `anvil check` runs the same verification offline, and CI checks a committed
 `symbols.lock` without the game. See [symbols.toml](../manifest/#symbolstoml) and
 [anvil check](../manifest/#anvil-check).
@@ -143,19 +152,30 @@ build.
 depends on the standard plugin `anvil-game`, which reports game sessions. In an ironman or
 multiplayer session Anvil suspends all of its changes and puts them back afterwards,
 unless the manifest offers an opt-in and the player allows it in `anvil/anvil.toml`. The
-plugin hears `anvil.suspended` and `anvil.resumed`; see the [Host API](../api/#events).
+plugin hears `anvil.suspended` and `anvil.resumed`, and from Anvil 1.29 no other event while it
+is suspended; see the [Host API](../api/#events).
 
 ## Crashes and safe mode
 
 When the game crashes, Anvil writes a report to `anvil/crashes/` (`.json`, `.txt` and a
-small minidump; the last 10 are kept). It attributes the crash at one of four levels: in a
+small minidump; the last 10 are kept). From Anvil 1.29 the minidump comes from a helper
+process, `anvil/anvil-crash.exe`, which reads the game from outside, so a crash that holds the
+game's heap still gets one. The report attributes the crash at one of four levels: in a
 plugin's code, in a plugin's change, a plugin on the stack, or no plugin involved. It never
-says a plugin caused it. The report lists the plugins with their `issues` links, so set
-`issues` in your manifest. Nothing is uploaded.
+says a plugin caused it. From 1.29 a plugin that only a scan of the stack found, which may be
+left over from an earlier call, is listed as possibly on the stack and does not raise the level.
+The report lists the plugins with their `issues` links, so set `issues` in your manifest.
+Nothing is uploaded.
 
-After two starts in a row that crashed before the game was ready, the next start is in
-safe mode: it loads only `anvil-game` and `anvil-overlay`, and the log says why. The start
-after that loads the others again.
+After two failed starts in a row, the next start is a safe one, and the log says why. From
+Anvil 1.29 a start journal (`anvil/data/anvil/start-journal.txt`) decides it. A failed start
+crashed before a game was running, also while a save loaded, or ended before the main menu
+without closing itself: a hang the player ended, a game killed from outside. A start that
+Windows ended as it shut down, restarted or signed out does not count (not tried with a real
+shutdown yet). When the crashes were in
+a plugin's code or change, the safe start leaves out only those plugins; otherwise it is safe
+mode, which loads only `anvil-game` and `anvil-overlay`. The start after that loads every plugin
+again. [`anvil check --game`](../manifest/#anvil-check) says what the next start will do.
 
 ## Next
 
