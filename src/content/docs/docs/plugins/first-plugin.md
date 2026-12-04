@@ -115,6 +115,11 @@ on `symbols.toml`. From Anvil 1.28 it is also in the SDK archive's `tools/`. It 
 each `bytes` with `sha256`, `size` and `any`, so your repository carries no code of the
 game.
 
+With the SDK of Anvil 1.29 or newer, its `bin/anvil.exe` does this itself:
+`anvil check <plugin folder> --fill --exe <eu4.exe>`, once per build, rewrites `symbols.toml`
+in place and checks it. A new symbol then needs only its `rva` and `size`: `--fill` takes the
+`sha256` from your `eu4.exe` ([anvil check](../manifest/#anvil-check)).
+
 - **To see the bytes again later,** run `anvil check --exe <eu4.exe> --dump-bytes <file>`
   (Anvil 1.28). It writes them to a file outside the plugin folder, for you alone
   ([anvil check](../manifest/#anvil-check)).
@@ -135,6 +140,10 @@ cmake --build build --config Release
 The first configure downloads the SDK archive pinned in `CMakeLists.txt`. The plugin lands
 in `build/plugin/my-plugin/`.
 
+With the SDK of Anvil 1.29 or newer, the DLL carries a fingerprint of `symbols.toml`, and an
+Anvil of 1.29 or newer refuses it next to another `symbols.toml`. Build again after every change of that file
+([The DLL and its symbols.toml](../manifest/#the-dll-and-its-symbolstoml)).
+
 ## 5. Check it against the game
 
 ```powershell
@@ -152,6 +161,19 @@ cmake --build build --config Release --target my_plugin-check
 
 Commit `symbols.lock` with `symbols.toml`. CI has no game. It fails when the lock does not
 match `symbols.toml`, misses a declared build or records problems.
+
+With the SDK of Anvil 1.29 or newer you can also load the plugin as the game would, without
+starting it:
+
+```powershell
+cmake --build build --config Release --target my_plugin-load-test
+```
+
+This runs [`anvil load-test`](../manifest/#anvil-load-test) on the built folder. Anvil's loader
+verifies `symbols.toml` against `eu4.exe` and runs the plugin's load with the real host table,
+then lists what loaded, the changes the plugin holds and the lines it logged. The game itself
+never runs, so no game event comes. Without `EU4_EXE` it loads against a stand-in image laid out
+from `symbols.toml`, which also works in CI.
 
 ## 6. Deploy and run
 

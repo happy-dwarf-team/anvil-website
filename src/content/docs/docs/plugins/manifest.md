@@ -1,6 +1,6 @@
 ---
 title: Manifest reference
-description: plugin.toml, symbols.toml, symbols.lock, settings.toml and translations for plugin API 2, and the anvil gen, anvil check and anvil port tools.
+description: plugin.toml, symbols.toml, symbols.lock, settings.toml and translations for plugin API 2, and the anvil gen, anvil check, anvil load-test and anvil port tools.
 ---
 
 A plugin folder has up to three TOML files: `plugin.toml` (required), `symbols.toml` and
@@ -49,13 +49,13 @@ version = "<2"
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id` | yes | Unique id, lowercase letters, digits and `-`, up to 64 characters. Also the folder name under `anvil/data/`. |
+| `id` | yes | Unique id, lowercase letters, digits and `-`, up to 64 characters, and not a Windows device name such as `con` (Anvil 1.25). Also the folder name under `anvil/data/`, so from Anvil 1.29 `anvil` is refused: `anvil/data/anvil` is Anvil's own folder. The ids of Anvil's standard plugins (`anvil-game`, `anvil-overlay` and the others) come only with Anvil: from 1.29 a plugin in a mod with one never loads, even when approved. |
 | `name` | yes | Display name. |
 | `version` | yes | Plugin version, [SemVer](https://semver.org/). |
 | `authors` | no | List of authors. |
 | `description` | no | One sentence about the plugin. |
 | `api` | yes | Plugin API major version: `2`. Anvil 1.0 skips `api = 1` plugins with `plugin API 1: update the plugin`. |
-| `anvil` | no | SemVer range of Anvil versions, for example `">=1.0.0"`. An older Anvil skips the plugin with a log line. |
+| `anvil` | no | SemVer range of Anvil versions, for example `">=1.0.0"`. An older Anvil skips the plugin with a log line. From Anvil 1.29 it is read right after `api`: when this Anvil is outside the range, any later error of the file, such as a key or a value it does not know yet, is reported as `requires Anvil <range>, this is Anvil <version>`, so the player reads that Anvil needs an update. |
 | `entry` | yes | File name of the plugin DLL inside the plugin folder. |
 | `phase` | no | `early` or `main` (default); see [Writing plugins](../overview/#phases). |
 | `symbols` | no | The plugin's `symbols.toml`. Without it the plugin uses no game addresses and loads on every game build. |
@@ -136,6 +136,13 @@ for a module through its handle: `host->module(self, "drill_all", &handle)` in C
 patches, event subscriptions and `anvil-game.commands` posts belong to the module. Settings,
 symbols, folders and services stay the plugin's.
 
+From the SDK of Anvil 1.29 (`anvil-sdk` 0.5.1 in Rust), inside a mid hook, block replacement,
+event or setting handler that a module's handle registered, `anvil::Host{}` in C++ and
+`Host::current()` in Rust act for that module, so a helper that logs or requests a change through them does it under the module's own
+flags. Function-hook detours, redirect targets, import replacements and threads you start are
+the plugin's: keep a copy of the module's `Host` there. With an older SDK both are always the
+plugin.
+
 - A module the player turned off answers `ANVIL_ERROR_DISABLED` and gives no handle, so its
   code never runs. An undeclared one answers `ANVIL_ERROR_NOT_DECLARED`.
 - Anvil suspends each module by its own flags in ironman and multiplayer, and only its
@@ -214,6 +221,26 @@ the digest of its bytes (`any` offsets zeroed) and each `is`, the memory kind ag
 section, and `points_to` against the stored pointer. Bytes already changed by other plugins
 are compared in their original form, so two plugins can rely on the same function. On a
 mismatch the plugin is skipped with the symbol, the RVA and both digests in the log.
+
+### The DLL and its symbols.toml
+
+A symbol's id in your code is its place in `symbols.toml`, so a DLL works only with the list it
+was built from. From Anvil 1.29 `anvil gen` writes the list's **symbols fingerprint** into the
+generated headers, which export it from the DLL (`anvil_symbols_fingerprint`), and Anvil compares
+it with the plugin's `symbols.toml` after it loads the DLL and before it calls
+`anvil_plugin_load`. It covers each symbol's name and kind in order and each value's name and
+constant; addresses, digests, builds, signatures and notes are left out, so a port to another
+build that keeps every constant keeps the DLL.
+
+- Build again after you insert, remove, move or rename a symbol, change its kind or a constant
+  value. A DLL built from another list does not load: the player reads "its DLL was built for
+  another symbols.toml; update the plugin", and `anvil.log` has both fingerprints.
+- A DLL without the export, built with an SDK before 1.29, loads as before, with an info line
+  in `anvil.log`. A plugin is bound from its first build with a 1.29 SDK, with no change of its
+  own.
+- In Rust, include `symbols.gen.rs` in one module of the crate, since it exports a static.
+- `anvil check` of a built folder, one that holds the DLL, reports a DLL of another list as a
+  problem and one without the export as a note.
 
 ### Several builds
 
@@ -310,6 +337,11 @@ on `symbols.toml`. From Anvil 1.28 the tool is also in the SDK archive, at
 `bytes` with `sha256`, `size` and `any` (`any = [2, 3]` here) and writes `is` for each value
 that is the same in every build and does not lie on a `??`; then run `anvil check --exe` once
 per build.
+
+From Anvil 1.29 `anvil check <plugin folder> --fill --exe <eu4.exe>` does both in one run, once
+per build, and needs no Python. It also fills `sha256` for a symbol that gives only `rva` and
+`size`, from the bytes of your `eu4.exe`, so a new symbol needs no `bytes` at all; see
+[anvil check](#anvil-check).
 
 To get the bytes back later, for porting or to write a similar symbol, ask `anvil check` for
 them (Anvil 1.28): `--dump-bytes <file>` writes them from your `eu4.exe` to a file of your own
@@ -458,7 +490,7 @@ anvil gen [--lang c|cpp|rust|rust-sdk] [--settings <settings.toml>] <symbols.tom
 
 | File | Contents |
 | --- | --- |
-| `symbols.gen.h` | `SYM_<NAME>` ids, `sym_<name>_fn` function pointer types, `SYMVAL_<SYMBOL>_<VALUE>` values |
+| `symbols.gen.h` | `SYM_<NAME>` ids, `sym_<name>_fn` function pointer types, `SYMVAL_<SYMBOL>_<VALUE>` values; from Anvil 1.29, in all three languages, the export of the [symbols fingerprint](#the-dll-and-its-symbolstoml) |
 | `symbols.gen.hpp` | namespace `sym`: one typed constant per symbol, for example `sym::speed_object` |
 | `settings.gen.h` | `CFG_<NAME>` ids and `CFG_<NAME>_<OPTION>` enum indices |
 | `settings.gen.hpp` | namespace `cfg`: `cfg::<name>.get()` |
@@ -467,7 +499,9 @@ anvil gen [--lang c|cpp|rust|rust-sdk] [--settings <settings.toml>] <symbols.tom
 Without `--lang` it writes the C and C++ headers. From Anvil 1.25:
 
 - `--lang rust-sdk` writes the same `symbols.gen.rs` as `--lang rust`, with a module `typed`
-  for the `anvil-sdk` crate: each function symbol with its type, for `Host::hook_symbol`.
+  for the `anvil-sdk` crate: each function symbol with its type, for `Host::hook_symbol`. From
+  Anvil 1.29 `sym::typed` holds every symbol with its kind, and `settings.gen.rs` gets
+  `cfg::typed`, each setting with its type, read with `Host::setting` (`anvil-sdk` 0.5.1).
 - `--lang` given more than once writes each language named, e.g. `--lang c --lang cpp`.
 - Besides C++ keywords and a value named `id`, `value` or `symbol_name`, `anvil gen` refuses
   names that the C++ header cannot hold: a symbol named `id`, `value` or `symbol_name`, a value
@@ -482,12 +516,14 @@ Declare the types named in `signature` and `type` before including the header.
 `anvil check` validates a plugin without starting the game:
 
 ```powershell
-anvil check <plugin folder> [--exe <eu4.exe> [--dump-bytes <file>]] [--format text|json|github] [--complete-translations]
-anvil check --game <game folder> [--format text|json|github] [--host-version <x.y.z>]
+anvil check <plugin folder> [--exe <eu4.exe> [--dump-bytes <file>]] [--format text|json|github] [--complete-translations] [--fill]
+anvil check --game <game folder> [--format text|json|github] [--user-dir <folder>] [--host-version <x.y.z>]
 ```
 
 - **Without `--exe`:** the schemas of the three files, names that `anvil gen` would refuse,
-  and the `symbols.lock` check. This is what CI runs.
+  and the `symbols.lock` check. This is what CI runs. From Anvil 1.29, in a built folder, one
+  that holds the entry DLL, also the DLL's
+  [symbols fingerprint](#the-dll-and-its-symbolstoml): another list's is a problem, none a note.
 - **Translations** (Anvil 1.20): a file that does not parse, a file name that is not one
   of the eight codes and an entry no text of the plugin has any more are errors; a text
   without a translation, and a language without a file, are warnings.
@@ -506,7 +542,19 @@ anvil check --game <game folder> [--format text|json|github] [--host-version <x.
   1.26 also a short branch before the last relocated instruction, and a hook whose
   overwritten bytes are all `??`, as the loader [refuses them](../api/#chains). It
   rewrites `symbols.lock`. From Anvil 1.26 an exe of a build the file does not declare, or
-  one this Anvil does not know, is reported and leaves `symbols.lock` alone.
+  one this Anvil does not know, is reported and leaves `symbols.lock` alone. From Anvil 1.29 it
+  uses the loader's own rules for a hook's relocated bytes, so it also reports a short branch
+  among them that goes to a place inside them, and it knows which bytes Windows rewrites when it loads the game
+  at another base: a fixed byte of such an address could never verify in the game, so it is a
+  problem at the symbol's line, which says to write `??` there.
+- **`--fill`** (Anvil 1.29) first rewrites `symbols.toml` in the digest form, in place, then
+  checks it as above: every `bytes` becomes `sha256`, `size` and `any`; with `--exe` of a build
+  the file declares, a symbol of that build that gives only `rva` and `size` gets the `sha256` of
+  those bytes of `eu4.exe`, and a `bytes` is first compared with them; a value gets `is` when
+  every build of its symbol gives the same number. Comments and layout stay, and each key written
+  is a note. Nothing is written when a `bytes` differs from `eu4.exe`. Run it once per build:
+  a `size` without `sha256` in another build stays, with a note to run it with that build's
+  `eu4.exe`.
 - **`--dump-bytes <file>`** (Anvil 1.28, needs `--exe`): also writes, for every symbol that
   verified on that build and has bytes, a `[symbol.<name>]` table with its `rva`, the `bytes`
   read from `eu4.exe` (`??` at its `any` offsets) and `memory`, under a top-level `build`. It
@@ -531,11 +579,48 @@ anvil check --game <game folder> [--format text|json|github] [--host-version <x.
   installed in that folder (the version of its `version.dll`), as its loader checks them, not
   against the CLI's own version; without an Anvil there it uses its own and says so.
   `--host-version` sets the version to check against. An `anvil.toml` that does not parse,
-  or a list of the wrong type, is a problem, since the loader then loads no plugin.
+  or a list of the wrong type, is a problem, since the loader then loads no plugin. From Anvil
+  1.29 it also lists the warnings of `anvil.toml` at their line (a key it does not have, a value
+  it does not understand, which the loader reads as the default; `anvil_toml.warnings` in JSON),
+  which never change the exit code, and after a failed start one line for what the start
+  journal decides for the next start: a safe start that leaves out the plugins named, safe mode, or how many failed
+  starts it counts so far (`next_start.safe` and `crashed_in`). The load order shown stays that
+  of a normal start. It also checks each installed plugin's DLL against its
+  [symbols fingerprint](#the-dll-and-its-symbolstoml).
 - **`--format github`** prints `::error file=…,line=…` annotations, so run it from the
   repository root in GitHub Actions.
 
 Exit codes: `0` OK, `1` problems, `2` cannot check.
+
+## anvil load-test
+
+From Anvil 1.29, `anvil load-test` loads a plugin as the game's loader does, without the game, so
+your CI learns that the plugin loads before a player does. `anvil check` reads the files; this
+runs the plugin.
+
+```powershell
+anvil load-test <built plugin folder> [--with <plugin folder>]... [--exe <eu4.exe> | --build <id>] [--all-modules] [--strict] [--format text|json|github]
+```
+
+- It copies the folders into a temporary `anvil/plugins`, plans the start, verifies each
+  `symbols.toml`, and runs each plugin's `anvil_plugin_load` with the real host table, change
+  registry and event bus, then publishes `anvil.plugins_loaded`. The report lists each plugin's
+  outcome and reason, its verified symbols, its modules on or off, the changes it holds and every
+  line logged.
+- **With `--exe`** it maps `eu4.exe` as Windows would and relocates it; none of the game's code
+  runs. **Without it** it lays out a stand-in image from the plugins' `symbols.toml` for `--build`
+  or the first build declared. That proves the plugin loads against its own declarations, not
+  that they match the game, which is `anvil check --exe`. A plugin that replaces an import or
+  reads the game's data at load needs `--exe`.
+- `--with` adds a plugin it requires, such as `anvil-game`; `--all-modules` turns every module
+  on, otherwise each takes its `default`. Settings take their defaults.
+- The game never runs, so no event after `anvil.plugins_loaded` comes. The plugins' code runs in
+  `anvil.exe`'s process, with your rights: test only plugins you would run in the game.
+- `--strict` also fails on a warning. Exit codes: `0` every plugin loaded and none logged an
+  error, `1` a plugin did not load or logged one, `2` cannot test.
+
+`anvil_add_plugin` of the 1.29 SDK adds a target `<target>-load-test` that runs it on the built
+folder, with `--exe` when `EU4_EXE` is set.
 
 ## anvil port
 
