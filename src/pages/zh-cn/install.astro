@@ -1,5 +1,6 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { ANVIL_MANAGER_ASSET, ANVIL_REPO, getLatestRelease } from '../../lib/release';
 import { url } from '../../lib/url';
 
 // The one page in Simplified Chinese (eu4-engine-lab#96, decision 9 of #27): installing Anvil
@@ -10,10 +11,19 @@ import { url } from '../../lib/url';
 // 13 of 22 probes from China, Cloudflare on happydwarf.dev 21 of 22 (#91). The mirror is a copy that
 // Anvil's mirror.yml makes after each release and checks byte for byte against the GitHub release,
 // so the page calls it a mirror (镜像) and keeps the GitHub link beside it as the source.
-const mirrorUrl = 'https://dl.happydwarf.dev/anvil/latest/AnvilManager.exe';
-const mirrorSumsUrl = 'https://dl.happydwarf.dev/anvil/latest/SHA256SUMS.txt';
-const managerUrl = 'https://github.com/happy-dwarf-team/anvil/releases/latest/download/AnvilManager.exe';
-const releasesUrl = 'https://github.com/happy-dwarf-team/anvil/releases/latest';
+// ADR 0021 (Anvil's docs/adr/0021-signed-catalog-and-checked-mirror.md, point 10 and "Order" 4):
+// the mirror link names the release's version, whose path the mirror writes once, and the
+// SHA-256 shown is the GitHub release's, read when the site is built, never the mirror's. Without
+// release data the page falls back to latest/ and to the GitHub release's SHA256SUMS.txt.
+const manager = await getLatestRelease(ANVIL_REPO, ANVIL_MANAGER_ASSET);
+const mirrorUrl = manager
+	? `https://dl.happydwarf.dev/anvil/${manager.version}/AnvilManager.exe`
+	: 'https://dl.happydwarf.dev/anvil/latest/AnvilManager.exe';
+const managerUrl =
+	manager?.downloadUrl ?? 'https://github.com/happy-dwarf-team/anvil/releases/latest/download/AnvilManager.exe';
+const sumsUrl =
+	manager?.checksumsUrl ?? 'https://github.com/happy-dwarf-team/anvil/releases/latest/download/SHA256SUMS.txt';
+const releasesUrl = manager?.pageUrl ?? 'https://github.com/happy-dwarf-team/anvil/releases/latest';
 const meiReleasesUrl = 'https://github.com/happy-dwarf-team/mei/releases/latest';
 const meiIssuesUrl = 'https://github.com/happy-dwarf-team/mei/issues/new/choose';
 const meiWorkshopId = '3832685486';
@@ -44,7 +54,7 @@ const meiWorkshopId = '3832685486';
 		<h2 id="manager">1. 下载 Anvil Manager</h2>
 		<ul>
 			<li>
-				<strong>镜像：</strong><a href={mirrorUrl}><code>AnvilManager.exe</code></a>（<code>dl.happydwarf.dev</code>，<a href={mirrorSumsUrl}>SHA256SUMS.txt</a>）。这是
+				<strong>镜像：</strong><a href={mirrorUrl}><code>AnvilManager.exe</code></a>（<code>dl.happydwarf.dev</code>{manager && <>，Anvil {manager.version}</>}）。这是
 				GitHub Releases 上同一文件的副本，每次发布后自动复制，并核对 SHA-256 与 GitHub 上的文件一致。
 			</li>
 			<li>
@@ -52,6 +62,20 @@ const meiWorkshopId = '3832685486';
 			</li>
 		</ul>
 		<p>两个链接是同一个文件。如果一个下载失败，请试另一个，或稍后再试。</p>
+		{
+			manager?.sha256 ? (
+				<p>
+					下载后可以核对文件：在 PowerShell 中运行 <code>Get-FileHash .\AnvilManager.exe</code>，结果应与下面的 SHA-256
+					相同。这个值在构建本站时取自 GitHub 上的发布，而不是镜像：
+					<code class="hash">{manager.sha256}</code>
+				</p>
+			) : (
+				<p>
+					下载后可以核对文件：在 PowerShell 中运行 <code>Get-FileHash .\AnvilManager.exe</code>，并与 GitHub 发布中的
+					<a href={sumsUrl}>SHA256SUMS.txt</a> 比较。
+				</p>
+			)
+		}
 		<p>
 			Anvil 的文件没有代码签名。浏览器可能提示“此文件不常被下载”，请选择保留。Windows 首次运行时可能显示“Windows 已保护你的电脑”，请选择<strong>更多信息</strong>，再选择<strong>仍要运行</strong>。
 		</p>
@@ -157,5 +181,10 @@ const meiWorkshopId = '3832685486';
 	}
 	.zh {
 		line-height: 1.8;
+	}
+	.hash {
+		display: block;
+		margin-top: 0.5rem;
+		overflow-wrap: anywhere;
 	}
 </style>
