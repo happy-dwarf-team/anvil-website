@@ -212,6 +212,7 @@ are under [Tested and measured](#tested-and-measured).
 | **Trade power reuse** (`trade_power_skip`), 3.0 | profiles | Prototype. Keeps a province's daily trade power while nothing it is computed from changed. The values are the game's. Lab: the provinces' daily update 3–6% faster on the base game, Ante Bellum and Anbennar |
 | **Country flag search** (`country_flag_scan`), 3.0 | profiles | Prototype. Tests a country's flags eight at a time once it holds eight or more. The answer is the game's. Matters on late saves of big mods, where countries hold dozens of flags |
 | **Parallel loop pool** (`parfor_pool`), 3.0 | Default | Prototype. Runs the daily tick's parallel loops on Bellows' own thread pool, in bigger pieces and without an allocation per loop. Same results. Lab: the work outside the AI over 60 days 10% faster on Ante Bellum 1597 and 5% on a base-game save of 1470; a year of Anbennar 13.5% more days a second |
+| **Government name shortcut** (`govname_select`), 3.0 | M&T 3.0 | Prototype. When a country's government name is picked, skips the names whose simple tests fail, testing each test once, instead of every name's triggers in turn. Same answers. Lab, Meiou and Taxes: the 2nd of each month, when the names are picked, about 8% faster |
 | **Trigger switch cache** (`trigger_switch_cache`), 3.0 | M&T 3.0 | Prototype. A `trigger_switch` effect picks its case from triggers read once per session instead of reading every case on every run. Lab, Meiou and Taxes: about two thirds less time in those effects |
 
 ### Saving
@@ -399,6 +400,7 @@ marked.
 | `parfor_pool` | The whole tick over 60 days of Ante Bellum 1597, with Default's modules | 4.553 s | **4.344 s** | 4 / 4 | 5 Dec 2026 |
 | `parfor_pool` | The same, a base-game save of 1470 | 3.686 s | **3.523 s** | 6 / 6 | 5 Dec 2026 |
 | `parfor_pool` | A year of Anbennar from 1444, days a second | 7.32 | **8.31** | 4 / 4 | 4 Dec 2026 |
+| `govname_select` | The 2nd of each month of 397 days from 1512, Meiou and Taxes, with the M&T 3.0 profile's other modules (tick time) | 3.471 s | **3.201 s** | 6 / 6 | 4 Dec 2026 |
 | `listing_lookup` | Start of Anbennar | 22.08 s | **18.86 s** | 5 / 5 | 10 Nov 2026 |
 | `checksum_defer` | Start of Anbennar | 22.09 s | **20.98 s** | 5 / 5 | 9 Nov 2026 |
 | `loc_index` | Start of Europa Expanded: Renewed | 62.40 s | **40.90 s** | 4 / 4 | 26 Nov 2026 |
