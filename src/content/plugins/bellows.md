@@ -98,8 +98,8 @@ profile** (`profile`), picks which modules and values apply:
 | Profile | Picked for | Turns on, besides the modules on by default |
 | --- | --- | --- |
 | Automatic (`auto`, the default) | — | The profile made for a mod in your playset, else Default. Anvil Manager and the panel show which one it chose and why |
-| Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `checksum_defer`, `conquer_scan`, `diplo_scan`, `relation_month`, `month_loops`, `modifier_reset_once`, `knowledge_index`, `is_number`, `ets_lookup`, `timed_modifier_skip`, `trade_power_skip`, `country_flag_scan`, `never_throttle`, `province_view_leak`, `variable_write`; the values `modifier_merge_dense`, `border_distance_pairs` and `save_compress_threads` |
-| M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's, plus `province_flag_index`, `variable_read`, `trigger_switch_cache` and `province_modifier_heap` |
+| Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `checksum_defer`, `conquer_scan`, `diplo_scan`, `relation_month`, `month_loops`, `modifier_reset_once`, `knowledge_index`, `is_number`, `ets_lookup`, `timed_modifier_skip`, `trade_power_skip`, `country_flag_scan`, `never_throttle`, `province_view_leak`, `variable_write`, `parfor_pool`; the values `modifier_merge_dense`, `border_distance_pairs` and `save_compress_threads` |
+| M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's except `parfor_pool`, plus `province_flag_index`, `variable_read`, `trigger_switch_cache`, `province_modifier_heap` and `govname_select` |
 | Custom (`custom`) | — | Your own choices |
 
 - Changing any module or option switches to Custom, starting from the profile you were on.
@@ -114,7 +114,7 @@ and `never_throttle` only changes how long a minimized game waits.
 
 | Profile | Checked on |
 | --- | --- |
-| Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only. `timed_modifier_skip`, `trade_power_skip`, `ets_lookup` and `country_flag_scan` on the base game, Ante Bellum, Anbennar and Meiou and Taxes 3.0. `save_compress_threads` in the game on the base game's compressed autosaves; the saves of the mods and an ironman save were read back through the game's own code in the lab's emulator |
+| Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only. `timed_modifier_skip`, `trade_power_skip`, `ets_lookup` and `country_flag_scan` on the base game, Ante Bellum, Anbennar and Meiou and Taxes 3.0. `parfor_pool` on the base game, Anbennar and Ante Bellum (checked on Meiou and Taxes too, but not timed there, so M&T 3.0 leaves it out). `save_compress_threads` in the game on the base game's compressed autosaves; the saves of the mods and an ironman save were read back through the game's own code in the lab's emulator |
 | M&T 3.0 | Meiou and Taxes 3.0. `save_compress_threads` in the game on its compressed autosaves |
 
 The modules no profile turns on either change what the game writes, are the player's choice, or
@@ -211,6 +211,7 @@ are under [Tested and measured](#tested-and-measured).
 | **Knowledge refresh index** (`knowledge_index`), 3.0 | profiles | Prototype. Answers a country's daily refresh of what it knows of other countries from its lists of cores and claims and a culture-group index, instead of walking every province |
 | **Trade power reuse** (`trade_power_skip`), 3.0 | profiles | Prototype. Keeps a province's daily trade power while nothing it is computed from changed. The values are the game's. Lab: the provinces' daily update 3–6% faster on the base game, Ante Bellum and Anbennar |
 | **Country flag search** (`country_flag_scan`), 3.0 | profiles | Prototype. Tests a country's flags eight at a time once it holds eight or more. The answer is the game's. Matters on late saves of big mods, where countries hold dozens of flags |
+| **Parallel loop pool** (`parfor_pool`), 3.0 | Default | Prototype. Runs the daily tick's parallel loops on Bellows' own thread pool, in bigger pieces and without an allocation per loop. Same results. Lab: the work outside the AI over 60 days 10% faster on Ante Bellum 1597 and 5% on a base-game save of 1470; a year of Anbennar 13.5% more days a second |
 | **Trigger switch cache** (`trigger_switch_cache`), 3.0 | M&T 3.0 | Prototype. A `trigger_switch` effect picks its case from triggers read once per session instead of reading every case on every run. Lab, Meiou and Taxes: about two thirds less time in those effects |
 
 ### Saving
@@ -395,6 +396,9 @@ marked.
 | `timed_modifier_skip` | The provinces' daily update over 60 days of a base-game save of 1795, with Default's modules | 107.5 ms | **103.4 ms** | 14 / 14 | 5 Dec 2026 |
 | `trade_power_skip` | The same, Ante Bellum 1597 | 103.6 ms | **97.19 ms** | 8 / 8 | 5 Dec 2026 |
 | `ets_lookup` | The whole tick over 60 days of a base-game save of 1795, with Default's modules | 6.757 s | **6.649 s** | 8 / 8 | 5 Dec 2026 |
+| `parfor_pool` | The whole tick over 60 days of Ante Bellum 1597, with Default's modules | 4.553 s | **4.344 s** | 4 / 4 | 5 Dec 2026 |
+| `parfor_pool` | The same, a base-game save of 1470 | 3.686 s | **3.523 s** | 6 / 6 | 5 Dec 2026 |
+| `parfor_pool` | A year of Anbennar from 1444, days a second | 7.32 | **8.31** | 4 / 4 | 4 Dec 2026 |
 | `listing_lookup` | Start of Anbennar | 22.08 s | **18.86 s** | 5 / 5 | 10 Nov 2026 |
 | `checksum_defer` | Start of Anbennar | 22.09 s | **20.98 s** | 5 / 5 | 9 Nov 2026 |
 | `loc_index` | Start of Europa Expanded: Renewed | 62.40 s | **40.90 s** | 4 / 4 | 26 Nov 2026 |
