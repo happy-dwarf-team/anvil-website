@@ -55,7 +55,7 @@ module as `bellows.<module>` in `anvil/anvil.toml`:
 
 ```toml
 disabled_modules = ["bellows.frame_pacing"]   # on by default, turned off
-enabled_modules = ["bellows.never_throttle"]  # off by default, turned on
+enabled_modules = ["bellows.attr_cache"]      # off by default, turned on
 ```
 
 A module that is off runs no code. The choice applies at the next start.
@@ -98,8 +98,8 @@ profile** (`profile`), picks which modules and values apply:
 | Profile | Picked for | Turns on, besides the modules on by default |
 | --- | --- | --- |
 | Automatic (`auto`, the default) | — | The profile made for a mod in your playset, else Default. Anvil Manager and the panel show which one it chose and why |
-| Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `conquer_scan`, `diplo_scan`, `relation_month`, `modifier_reset_once`, `knowledge_index`, `province_view_leak`, `variable_write`; the values `modifier_merge_dense`, `border_distance_pairs` and `save_compress_threads` |
-| M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's, plus `province_flag_index`, `variable_read`, `is_number`, `ets_lookup` and `timed_modifier_skip` |
+| Default (`default`) | The base game and every mod without a profile of its own | `text_lexer`, `loc_index`, `fixed_read`, `checksum_defer`, `conquer_scan`, `diplo_scan`, `relation_month`, `month_loops`, `modifier_reset_once`, `knowledge_index`, `is_number`, `ets_lookup`, `timed_modifier_skip`, `trade_power_skip`, `country_flag_scan`, `never_throttle`, `province_view_leak`, `variable_write`, `parfor_pool`; the values `modifier_merge_dense`, `border_distance_pairs` and `save_compress_threads` |
+| M&T 3.0 (`mt3`) | Meiou and Taxes 3.x (Workshop item 2630437525) | Default's except `parfor_pool`, plus `province_flag_index`, `variable_read`, `trigger_switch_cache`, `province_modifier_heap` and `govname_select` |
 | Custom (`custom`) | — | Your own choices |
 
 - Changing any module or option switches to Custom, starting from the profile you were on.
@@ -107,13 +107,15 @@ profile** (`profile`), picks which modules and values apply:
 - A mod gets a profile of its own only when a module or value should differ from Default for it.
 
 Each module and value a profile turns on passed the lab's check: every call compared with the
-game's own code over a save load and months of play at speed 5, with no difference, and the game
-was not slower.
+game's own code over a save load and months of play at speed 5, with no difference. Its own part
+of the day was faster on a save where it has work, and the whole day was not slower where the
+lab's series could tell. `checksum_defer` replaces no answer (the menu showed the same checksum),
+and `never_throttle` only changes how long a minimized game waits.
 
 | Profile | Checked on |
 | --- | --- |
-| Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only. `save_compress_threads` in the game on the base game's compressed autosaves; the saves of the mods and an ironman save were read back through the game's own code in the lab's emulator |
-| M&T 3.0 | Meiou and Taxes 3.0. `save_compress_threads` in the game on its compressed autosaves. `timed_modifier_skip` only here: on the base game the lab's series gave no verdict |
+| Default | The base game, Anbennar, Ante Bellum, Europa Expanded: Renewed and Imperium Universalis (Dev). `modifier_reset_once` on the base game, Anbennar and Meiou and Taxes 3.0 only. `timed_modifier_skip`, `trade_power_skip`, `ets_lookup` and `country_flag_scan` on the base game, Ante Bellum, Anbennar and Meiou and Taxes 3.0. `parfor_pool` on the base game, Anbennar and Ante Bellum (checked on Meiou and Taxes too, but not timed there, so M&T 3.0 leaves it out). `save_compress_threads` in the game on the base game's compressed autosaves; the saves of the mods and an ironman save were read back through the game's own code in the lab's emulator |
+| M&T 3.0 | Meiou and Taxes 3.0. `save_compress_threads` in the game on its compressed autosaves |
 
 The modules no profile turns on either change what the game writes, are the player's choice, or
 have not been checked enough yet.
@@ -179,7 +181,7 @@ are under [Tested and measured](#tested-and-measured).
 | --- | --- | --- |
 | **Dated lists while loading** (`history_add`) | on | Adds a dated history entry without first walking the whole list. The list is the same. The gain grows with the list: 0.5 s of "Continue" with the lab's 10 mods, almost nothing on the base game |
 | **Number reading** (`fixed_read`), 3.0 | profiles | Reads plain decimal numbers such as `1124.689` in scripts and saves without the C runtime's slow parser. Anything else still goes to the game's code. The values are the same. Matters most for the saves of big mods |
-| **Checksum after the databases** (`checksum_defer`) | off | Starts the version checksum (the code next to the version on the main menu) after the databases load, instead of alongside them. The same checksum, ready before the main menu. Lab: about 1 s off the start of Anbennar, nothing on the base game |
+| **Checksum after the databases** (`checksum_defer`) | profiles | Starts the version checksum (the code next to the version on the main menu) after the databases load, instead of alongside them. The same checksum, ready before the main menu. Lab: about 1 s off the start of Anbennar, nothing on the base game |
 | **Path checks after start-up** (`verifypath_session`) | on | Keeps the path check cache answering after the main menu is up, so a save loads sooner. A listing is read again once it is 30 s old. Needs Path check cache. Lab: "Continue" of a 64.5 MB save in 6.79 s instead of 8.55 s |
 
 ### Simulation
@@ -189,7 +191,7 @@ are under [Tested and measured](#tested-and-measured).
 | **Country range check** (`range_witness`) | on | Answers the country range check from the province that was in range last time, instead of walking all the country's provinces again. Lab: the year 1720 in 20.6 s instead of 27.6 s |
 | **Frame pacing at speed 5** (`frame_pacing`) | on | At speed 5, while you do nothing, draws frames inside the daily tick every 100 ms instead of every 50 ms, and at once when you press a key or click. The map redraws about 16 instead of 22 times a second. Lab: the year 1445 of Anbennar in 48.42 s instead of 55.42 s |
 | **Online service pacing** (`pops_pacing`) | on | At speed 5 in single player, runs the game's Paradox online-service callbacks every 500 ms instead of twice a frame. Lab: about 1 s less waiting per game year |
-| **Full speed while minimized** (`never_throttle`) | off | While a single-player game runs at speed 5 minimized, skips the game's 100 ms wait per frame. A minimized year takes 40–60% less time and uses more processor (about 1.15 cores instead of 0.5–0.7). A visible window does not change |
+| **Full speed while minimized** (`never_throttle`) | profiles | While a single-player game runs at speed 5 minimized, skips the game's 100 ms wait per frame. A minimized year takes 40–60% less time and uses more processor (about 1.15 cores instead of 0.5–0.7). A visible window does not change |
 | **Modifier merge index** (`modifier_merge`) | on | Adds large modifier lists (a country's modifiers to each of its units) through an index instead of a scan. Lab: the year 1720 in 19.45 s instead of 20.64 s |
 | **Port table** (`port_table`) | on | Builds a country's nearest-port table from one list of its ports. The table and distances are the game's |
 | **Province modifier view** (`province_modifier_view`) | on | Reads one value from a province's modifiers in place instead of copying the whole list |
@@ -197,16 +199,21 @@ are under [Tested and measured](#tested-and-measured).
 | **AI conquest list scan** (`conquer_scan`) | profiles | Prototype. Builds the AI's daily list of provinces worth conquering from the land provinces only, on one thread or the game's worker pool. The list is the game's. Lab, by the module's own clocks: about 1 s less a game year on Anbennar |
 | **Diplomacy change scan** (`diplo_scan`) | profiles | Prototype. Skips a country's daily check of its relations for changes when nothing in its diplomacy changed. Lab, by the module's own clocks: about 0.9 s less a game year on Anbennar, 0.1 s on the base game |
 | **Monthly relation updates** (`relation_month`), 3.0 | profiles | Prototype. Leaves out a monthly relation update (truce, spy network, timed opinions, reparations) only when the game's own tests show it would change nothing. Lab: the 1st of each month about 3% faster on Anbennar |
-| **Empty monthly loops** (`month_loops`), 3.0 | off | Prototype. In the monthly update, skips two loops over every country when the list they search is empty, and makes a third loop's copies with one read of each country's tag. The results are the game's. Lab, Meiou and Taxes: not slower; no gain in days per second is claimed |
+| **Empty monthly loops** (`month_loops`), 3.0 | profiles | Prototype. In the monthly update, skips two loops over every country when the list they search is empty, and makes a third loop's copies with one read of each country's tag. The results are the game's. Lab, Europa Expanded: Renewed: the monthly update's last loops in about half the time |
 | **Single modifier reset** (`modifier_reset_once`), 3.0 | profiles | Prototype. Empties a country's modifier list once per recalculation instead of twice when nothing touched it in between. A few µs per recalculation; no gain in days per second is claimed |
-| **Province modifier memory** (`province_modifier_heap`), 3.0 | off | Prototype. Runs a province's modifier recalculation with memory from mimalloc, the faster allocator Bellows uses until the main menu; needs `mimalloc` on. The results are the game's. Lab, Meiou and Taxes: not slower; no gain in days per second is claimed |
+| **Province modifier memory** (`province_modifier_heap`), 3.0 | M&T 3.0 | Prototype. Runs a province's modifier recalculation with memory from mimalloc, the faster allocator Bellows uses until the main menu; needs `mimalloc` on. The results are the game's. Lab, Meiou and Taxes: the recalculation 16% faster |
 | **Province flag index** (`province_flag_index`), 3.0 | M&T 3.0 | Prototype. An `every_province`, `any_province` or `random_province` whose limit starts with `has_province_flag` visits only the provinces that may hold the flag, in the game's order |
 | **Script variable read** (`variable_read`), 3.0 | M&T 3.0 | Prototype. Reads a script variable without the two small heap lists the game builds for every read. Lab, Meiou and Taxes: 2 January 1360 in 8.29 s instead of 12.74 s |
-| **Number test** (`is_number`), 3.0 | M&T 3.0 | Prototype. Tells whether a value `export_to_variable` exports is a number in one pass over the text, instead of building a regular expression for every call. Lab, Meiou and Taxes: 397 days from 1512 in 54.77 s instead of 55.95 s |
-| **Per-thread slot lookup** (`ets_lookup`), 3.0 | M&T 3.0 | Prototype. Finds a thread's own counters without the game's call into `tbb.dll`. Matters for mods with many modifier and variable reads |
-| **Timed modifier check skip** (`timed_modifier_skip`), 3.0 | M&T 3.0 | Prototype. Skips a province's daily check for ended timed modifiers while none of them can have ended yet. Lab, Meiou and Taxes: the normal days of 397 days from 1512 in 14.07 s instead of 14.58 s |
+| **Number test** (`is_number`), 3.0 | profiles | Prototype. Tells whether a value `export_to_variable` exports is a number in one pass over the text, instead of building a regular expression for every call. Lab, Meiou and Taxes: 397 days from 1512 in 54.77 s instead of 55.95 s |
+| **Per-thread slot lookup** (`ets_lookup`), 3.0 | profiles | Prototype. Finds a thread's own counters without the game's call into `tbb.dll`. Matters for mods with many modifier and variable reads |
+| **Timed modifier check skip** (`timed_modifier_skip`), 3.0 | profiles | Prototype. Skips a province's daily check for ended timed modifiers while none of them can have ended yet. Lab, Meiou and Taxes: the normal days of 397 days from 1512 in 14.07 s instead of 14.58 s |
 | **Province view icon leak** (`province_view_leak`), 3.0 | profiles | Deletes the hidden modifier icons that an open province view creates on every update and never deletes. Without it the game gets slower the longer you play, most visibly while paused |
 | **Knowledge refresh index** (`knowledge_index`), 3.0 | profiles | Prototype. Answers a country's daily refresh of what it knows of other countries from its lists of cores and claims and a culture-group index, instead of walking every province |
+| **Trade power reuse** (`trade_power_skip`), 3.0 | profiles | Prototype. Keeps a province's daily trade power while nothing it is computed from changed. The values are the game's. Lab: the provinces' daily update 3–6% faster on the base game, Ante Bellum and Anbennar |
+| **Country flag search** (`country_flag_scan`), 3.0 | profiles | Prototype. Tests a country's flags eight at a time once it holds eight or more. The answer is the game's. Matters on late saves of big mods, where countries hold dozens of flags |
+| **Parallel loop pool** (`parfor_pool`), 3.0 | Default | Prototype. Runs the daily tick's parallel loops on Bellows' own thread pool, in bigger pieces and without an allocation per loop. Same results. Lab: the work outside the AI over 60 days 10% faster on Ante Bellum 1597 and 5% on a base-game save of 1470; a year of Anbennar 13.5% more days a second |
+| **Government name shortcut** (`govname_select`), 3.0 | M&T 3.0 | Prototype. When a country's government name is picked, skips the names whose simple tests fail, testing each test once, instead of every name's triggers in turn. Same answers. Lab, Meiou and Taxes: the 2nd of each month, when the names are picked, about 8% faster |
+| **Trigger switch cache** (`trigger_switch_cache`), 3.0 | M&T 3.0 | Prototype. A `trigger_switch` effect picks its case from triggers read once per session instead of reading every case on every run. Lab, Meiou and Taxes: about two thirds less time in those effects |
 
 ### Saving
 
@@ -232,6 +239,9 @@ How each module works and how it checks itself:
 - **Online-service messages can arrive up to 500 ms later** in single player at speed 5
   (`pops_pacing`): Paradox account, friends and chat, telemetry and the news feed. Achievements,
   Workshop mods and multiplayer are not affected.
+- **A minimized game at speed 5 keeps full speed** in single player (`never_throttle`, in both
+  profiles): it uses about 1.15 processor cores instead of 0.5 while it runs, for the same work per
+  game day. Paused, in the menu or with the window visible nothing changes.
 - **Up to 1 GB of extra memory** during start-up, and at most a quarter of the memory free at
   that moment (`ram_prefetch_budget_mb`).
 - **Files must not change while the game starts.** A file written into the game or mod folders
@@ -384,6 +394,13 @@ marked.
 | `variable_read` | 2 January 1360, Meiou and Taxes | 12.74 s | **8.29 s** | 3 / 3 | 30 Nov 2026 |
 | `is_number` | 1 January 1512 to 3 February 1513, Meiou and Taxes, with the M&T 3.0 profile's other modules | 55.95 s | **54.77 s** | 4 / 4 | 3 Dec 2026 |
 | `timed_modifier_skip` | The same span's normal days (tick time), with the M&T 3.0 profile's other modules | 14.58 s | **14.07 s** | 4 / 4 | 3 Dec 2026 |
+| `timed_modifier_skip` | The provinces' daily update over 60 days of a base-game save of 1795, with Default's modules | 107.5 ms | **103.4 ms** | 14 / 14 | 5 Dec 2026 |
+| `trade_power_skip` | The same, Ante Bellum 1597 | 103.6 ms | **97.19 ms** | 8 / 8 | 5 Dec 2026 |
+| `ets_lookup` | The whole tick over 60 days of a base-game save of 1795, with Default's modules | 6.757 s | **6.649 s** | 8 / 8 | 5 Dec 2026 |
+| `parfor_pool` | The whole tick over 60 days of Ante Bellum 1597, with Default's modules | 4.553 s | **4.344 s** | 4 / 4 | 5 Dec 2026 |
+| `parfor_pool` | The same, a base-game save of 1470 | 3.686 s | **3.523 s** | 6 / 6 | 5 Dec 2026 |
+| `parfor_pool` | A year of Anbennar from 1444, days a second | 7.32 | **8.31** | 4 / 4 | 4 Dec 2026 |
+| `govname_select` | The 2nd of each month of 397 days from 1512, Meiou and Taxes, with the M&T 3.0 profile's other modules (tick time) | 3.471 s | **3.201 s** | 6 / 6 | 4 Dec 2026 |
 | `listing_lookup` | Start of Anbennar | 22.08 s | **18.86 s** | 5 / 5 | 10 Nov 2026 |
 | `checksum_defer` | Start of Anbennar | 22.09 s | **20.98 s** | 5 / 5 | 9 Nov 2026 |
 | `loc_index` | Start of Europa Expanded: Renewed | 62.40 s | **40.90 s** | 4 / 4 | 26 Nov 2026 |
