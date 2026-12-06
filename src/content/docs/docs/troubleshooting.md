@@ -92,7 +92,10 @@ one of these:
 | `plugin API 1: update the plugin` | The plugin was built for Anvil 0.x. Install a newer version of it. |
 | `plugin.toml: plugin API … is newer than this Anvil supports` | The plugin needs a newer Anvil. [Update Anvil](../install/#update-anvil). |
 | `requires Anvil …, this is Anvil …` | The plugin needs another Anvil version, usually a newer one. [Update Anvil](../install/#update-anvil). |
-| `game build unknown (EU4 updated?)` | Anvil does not know this `eu4.exe`, usually after an EU4 update. Plugins that use game addresses wait for an update of Anvil and the plugin. |
+| `This is EU4 …, and Anvil runs on 1.37.5` or `Anvil doesn't run on EU4 … yet` | The game is another version than 1.37.5. Switch to 1.37.5: in Steam, right-click Europa Universalis IV → Properties → Betas (None is the current version); in GOG Galaxy, EU4 → Customize → Manage installation → Configure. For a newer EU4 you can also wait for an Anvil update. |
+| `eu4.exe was changed` or `Anvil doesn't know this eu4.exe` (up to Anvil 1.29: `game build unknown (EU4 updated?)`) | `eu4.exe` is not the file Steam installs: a patch or another tool changed it. In Steam, right-click Europa Universalis IV → Properties → Installed Files → **Verify integrity of game files**. When the reason names DLLs next to `eu4.exe`, remove the ones that came with a patch or another mod loader too. |
+| `This eu4.exe isn't a GOG build Anvil knows` | A changed `eu4.exe`, or a GOG build newer than Anvil knows. In GOG Galaxy, EU4 → Customize → Manage installation → **Verify / Repair**; after a GOG update, wait for an Anvil update. |
+| `This copy of EU4 is from …` | Anvil runs on EU4 1.37.5 from Steam or GOG only. |
 | `symbols.toml is for build …, the game is …` | The plugin targets another game build. Wait for a plugin update for your build. |
 | `symbol …: … (EU4 updated or eu4.exe modified?)` | The game code the plugin relies on has changed: EU4 was updated, or `eu4.exe` was modified. Wait for a plugin update, or use **Verify integrity of game files** in Steam. |
 | `plugin.toml: …`, `symbols.toml: …`, `settings.toml: …` or `cannot read …` | A file of the plugin is broken or missing. Reinstall the plugin. |

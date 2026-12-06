@@ -216,7 +216,10 @@ starts normally until they are updated. Steam updates and **Verify integrity of 
 not affected, because `eu4.exe` is never modified.
 
 The game tells you: one notice names the plugins that were not loaded and stays until you close
-it, and the Manager shows the same warning. The badge in the main menu is gone until Anvil knows
+it, and the Manager shows the same warning. Both say why and what to do: switch back to 1.37.5
+in Steam's Betas or GOG Galaxy, verify the game's files when `eu4.exe` was changed, or wait for
+an Anvil update ([Why a plugin is skipped](../troubleshooting/#why-a-plugin-is-skipped)).
+The badge in the main menu is gone until Anvil knows
 the new build, because telling the menu apart needs game addresses too.
 
 Anvil comes first, and each plugin follows with its own update. From Anvil 1.12, once Anvil knows
