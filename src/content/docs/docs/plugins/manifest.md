@@ -447,6 +447,32 @@ status = "draft"            # "checked" once a native speaker checked it
 - The [template](https://github.com/happy-dwarf-team/anvil-plugin-template) carries all eight
   files for its one setting.
 
+## whats-new.json
+
+From Anvil 1.29 a plugin may ship `whats-new.json` next to its `plugin.toml`: the lines for players
+of each release, which the overlay shows once after the plugin was updated and keeps in the
+panel's **What's new** tab. Newest release first; `translations` is optional, by the language
+codes of [Translations](#translations):
+
+```json
+{
+  "schema": 1,
+  "releases": [
+    {
+      "version": "2.1.0",
+      "notes": ["Faster autosaves in long campaigns."],
+      "translations": { "de": ["Schnellere automatische Speicherstände in langen Partien."] }
+    }
+  ]
+}
+```
+
+- At most 20 lines of at most 300 characters per release; a longer line is cut.
+- The notice shows the lines of every release after the version the player was last told about,
+  up to the one that runs. A release without lines, or a plugin without the file, shows its old
+  and new version only.
+- A plugin from a mod shows its versions only.
+
 ## anvil gen
 
 `anvil gen` (in the SDK's `bin/`) writes headers from `symbols.toml` and `settings.toml`.
