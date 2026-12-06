@@ -33,7 +33,7 @@ has the conditions, and you can [measure your own](#measure-your-own).
 
 ## Install
 
-Bellows needs [Anvil](../../docs/install/) 1.28 or newer, and Anvil's standard plugin
+Bellows needs [Anvil](../../docs/install/) 1.29 or newer, and Anvil's standard plugin
 `anvil-game`, which comes with Anvil. Bellows 2.0 to 2.2 run on Anvil from 1.23. An older
 Anvil skips Bellows and writes the reason to `anvil/anvil.log`.
 
@@ -137,7 +137,7 @@ release. These keep their names, ranges and meaning:
 - `mimalloc_scope`, `ram_prefetch_budget_mb`, `frame_pacing_interval_ms`, `frame_pacing_input`
   and `save_compress_threads`;
 - `profile` and the profile ids `default` and `mt3`;
-- the oldest Anvil Bellows needs, 1.28.
+- the oldest Anvil Bellows needs, 1.29.
 
 A release that changes one of these is a new major version. A minor release can still change a
 module's default, what a profile turns on, and which mods a profile is for; the changelog says so.
@@ -292,9 +292,9 @@ in multiplayer.
 
 ## Updating from an older version
 
-- **From 2.x to 3.0:** update Anvil to 1.28 or newer first. Bellows 3.0 starts on the Automatic
-  profile, also for a player who changed a module or a setting in 2.x. To keep those choices,
-  choose **Custom** as the settings profile.
+- **From 2.x to 3.0:** update Anvil to 1.29 or newer first. The modules you switched and the
+  settings you changed in 2.x stay in effect as your own choices ("changed by you"); everything
+  else follows the Automatic profile for your mods. **Reset to defaults...** on Bellows' row drops them.
 - **From 1.x to 2.0 or newer:** at the first start Anvil moves your choices to the modules'
   switches and removes those lines from `settings.toml`; `anvil/anvil.log` says which. A module
   you set to `off` stays off, and one that is off by default and that you set to `on` or `verify`
