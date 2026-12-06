@@ -60,8 +60,9 @@ also stops its plugins, but keeps the approval for when you enable the mod again
 From Anvil 1.29 the Anvil team keeps a list of exact plugin versions, each by the SHA-256 of its
 folder: the team's own plugins at the versions current when the list began, and later versions
 after a review against its
-[checklist](https://github.com/happy-dwarf-team/anvil/blob/main/catalog/REVIEW.md). An entry says
-that the team checked that version for malice and for doing what it declares. It is not a safety
+[checklist](https://github.com/happy-dwarf-team/anvil/blob/main/catalog/REVIEW.md). A reviewed entry
+says that the team checked that version for malice and for doing what it declares; the versions
+the list began with joined without that review. It is not a safety
 guarantee, and it covers the plugin's own folder, not the rest of the mod.
 
 **Approve from the team's list** is off until you turn it on: on the Manager's **Plugins** page or
