@@ -734,6 +734,7 @@ leaves them out.
 | `root(&out)` | The game's root object, which holds its state; `ANVIL_ERROR_WRONG_PHASE` before the game made it |
 | `date_now(&date, &hours)` | The date in the root now: inside the game's update (a hook of yours, a day end) the day the update works on, where the game service's `date` keeps the last frame's |
 | `console(tokens, count, utf8, capacity, &length, &success)` | Runs one console command as the player's console runs a line, with the game's answer and its verdict |
+| `console_as(self, tokens, count, utf8, capacity, &length, &success)` | The same line for your plugin, with the checks of `anvil-game.commands`; prefer it to `console` |
 
 - `alloc`, `free`, `string_assign` and `string_free` are the game's functions themselves: call them
   on any thread and inside your hooks. A fault inside one is yours, as in any call into the game.
@@ -745,6 +746,12 @@ leaves them out.
   the game's update, as the player's console does: a gameplay plugin changes the world through
   scripted effect runs of `anvil-script` instead. A fault inside a command goes to the crash
   report.
+- `console_as` takes your plugin's handle and runs the same line at the same moment, but only for
+  a plugin with `affects_gameplay = true` while Anvil has not suspended it (ironman or multiplayer
+  without the player's opt-in): otherwise it answers `ANVIL_ERROR_UNSUPPORTED` or
+  `ANVIL_ERROR_SUSPENDED` and nothing reaches the game. `anvil.log` names the plugin and the
+  command before the line runs. `console` checks no caller and stays for plugins built against
+  it; check for `console_as` with `ANVIL_GAME_PRIMITIVES_HAS(service, console_as)`.
 - `root` and `date_now` only read, from any thread. What you read through `root` at offsets of
   your own is your own read, outside the rules of [the world](#the-world).
 - Depend on `anvil-game` with `version = "^1.29.0"`. In Rust: `anvil::primitives::Primitives`
