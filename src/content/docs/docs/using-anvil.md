@@ -96,7 +96,9 @@ To choose one of the nine yourself, use the setting **Language** (Anvil panel, *
 `anvil.log` and `anvil check` stay in English, as do a plugin's name and, before Anvil 1.20,
 its description and setting labels. From 1.20 a plugin can bring them in these languages
 ([translations](../plugins/manifest/#translations)); Anvil's own plugins and the Catalog page
-do. No native speaker has checked the translations yet. Corrections are welcome in
+do. From Anvil 1.29 the panel shows those texts in its own language, also when you chose one with
+its **Language** setting; before, they came in the language Anvil started in. No native speaker
+has checked the translations yet. Corrections are welcome in
 an [Anvil issue](https://github.com/happy-dwarf-team/anvil/issues/new/choose).
 
 ## A shorter error.log
@@ -311,3 +313,10 @@ settings profiles is on its profile without your own choices. When 1.28 saves a 
 settings, it writes the file without the 1.29 lines. To go back fully, install 1.28 and copy the
 files of the backup folder back. A 1.29 Manager beside an older Anvil shows the settings but does
 not change them until you update Anvil on its **Anvil** page.
+
+The backup does not cover `anvil/trust.toml`, the file of your approvals of plugins from mods. Once
+the team's list has approved a plugin there (`by = "list"`) or held a harmful version (a
+`[[held]]` block), Anvil 1.28 cannot read the file and loads no plugin from a mod. Before you
+start 1.28, delete those lines and each whole `[[held]]` block from the file, or delete the file
+and approve the plugins again in the Manager. Read in the code of 1.28 and 1.29; not tried in
+the game.
