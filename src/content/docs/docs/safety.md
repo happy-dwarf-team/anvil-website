@@ -27,10 +27,15 @@ antivirus objects.
   if its SHA-256 equals the one in the list, and each release in the list had its size, hash
   and build attestation checked when it was added.
 - **Nothing happens on the network by itself.** Anvil never downloads a file by itself. The
-  Manager downloads a plugin only when you click. The Manager and the game check GitHub for a
-  newer Anvil only if you say yes when one of them asks, and then only show a link. With the
-  same yes, the Manager from Anvil 1.15 also reads the list of the team's plugins from GitHub
-  when it starts, to show which installed plugins have an update. GitHub sees your address and
+  Manager downloads a plugin only when you click. The Manager and the game look for a newer
+  Anvil only if you say yes when one of them asks. From Anvil 1.29 they read the release the
+  Anvil team pinned (`catalog/anvil.json` on GitHub) once per start. They download it only when
+  you click **Update now** or **Update to …**, from the team's mirror `dl.happydwarf.dev` or from
+  GitHub, and install it only if its size and SHA-256 match the pin. The **Automatic** choice will
+  install without a click once the Anvil team signs its releases; until then it works as **Tell
+  me**. Before 1.29 the check only showed a link. With the same yes, the Manager from Anvil 1.15
+  also reads the list of the team's plugins from GitHub when it starts, to show which installed
+  plugins have an update. GitHub sees your address and
   the Manager's version, not which plugins you have.
   A [benchmark report](../benchmark-privacy/) leaves your computer only when you click **Send**
   after seeing it.

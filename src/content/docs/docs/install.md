@@ -122,9 +122,23 @@ No badge? See [Troubleshooting](../troubleshooting/).
 
 ## Update Anvil
 
-Download the newer `AnvilManager.exe`, run it and click **Install this Anvil**. It replaces
-Anvil's own files and the Manager in the game folder. Your plugins, their settings and
-`anvil/anvil.toml` stay.
+From Anvil 1.29, Anvil updates itself if you let it. The first time, the Manager or the game asks
+**How should Anvil update?**: **Only tell me** or **Never check**. When the Anvil team pins a newer
+release, the Manager's **Overview** shows it with its notes and **Update to 1.29.0**, and the game
+shows a notice with **Update now**. Either one downloads that release, checks its size and SHA-256
+and installs it next to the version you run. A game that is running keeps the version it started
+with, and the new one comes in at the next game start. Your plugins, their settings and
+`anvil/anvil.toml` stay. The setting is described in [A newer Anvil](../using-anvil/#a-newer-anvil).
+
+**The version before stays.** Anvil keeps the version you updated from in `anvil/versions`. If the
+new one stops twice before the main menu, the next start goes back to the old one by itself and
+says so ([If an update does not start](../troubleshooting/#if-an-update-does-not-start)). To go
+back yourself, close the game and click **Go back to 1.28.0...** in the **Installation** card on the
+Manager's **Overview**.
+
+**From Anvil 1.28 or older**, download the newer `AnvilManager.exe`, run it and click **Install
+this Anvil**. It moves Anvil to the new layout and replaces the Manager in the game folder.
+Later updates come as described above.
 
 **Repair** on the Manager's **Anvil** page puts back Anvil's own files if one is missing or
 changed.
@@ -154,4 +168,10 @@ If you prefer not to use the Manager:
    Universalis IV → **Manage** → **Browse local files**.
 3. Extract the archive into that folder. You should now see `version.dll`, `AnvilManager.exe`
    and an `anvil` folder next to `eu4.exe`.
-4. Start the game as usual. To update, extract the newer archive over the old one.
+4. Start the game as usual.
+
+To update an Anvil installed by hand, from 1.29 on, let the Manager or the game do it
+([Update Anvil](#update-anvil)). By hand: extract the newer archive over the old one, then delete
+`anvil/versions/current.toml`, and the next start takes the newest version in `anvil/versions`.
+If you skip that step, the game keeps starting the version that `current.toml` names. To move from
+Anvil 1.28 or older to 1.29, use the Manager: it moves Anvil's own plugins into the version folder.

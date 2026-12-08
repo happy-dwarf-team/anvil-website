@@ -32,19 +32,31 @@ them by itself.
 
 ## A newer Anvil
 
-If you agree, the game tells you when a newer Anvil is out. When the game reaches its main menu,
-the panel asks GitHub once for Anvil's latest release, in the background. If it is newer than
-your Anvil, a notice in the top right corner names it, with **Open its page** and **Copy link**.
-To update, download `AnvilManager.exe` from that page and run it. Nothing is downloaded by the
-game.
+From Anvil 1.29, the game and the Manager can update Anvil, and one choice counts for both. Set it
+with **Updates** on the panel's **Plugins** tab (plugin `anvil-overlay`), or in the **Installation**
+card on the Manager's **Overview**.
 
-- **Your answer.** If you already answered the Manager's question, the game follows it.
-  Otherwise the main menu asks once: **Yes, check for releases** or **No**. One answer counts for
-  the Manager and the game.
-- **Turning it off.** Set **Check for new Anvil releases** on the panel's **Plugins** tab
-  (plugin `anvil-overlay`) to **Off**. **On** checks without asking; **Ask** follows the Manager.
-- **How often.** The notice comes back at each start until you close it with **x** or open the
-  release page. After that it stays away until the next release.
+- **Ask** (the default) follows the Manager's choice. If the Manager has none, the main menu asks
+  once, **How should Anvil update?**: **Only tell me** or **Never check**.
+- **Tell me** checks once per start, in the background, when the game reaches its main menu. If
+  the Anvil team pinned a newer release, a notice in the top right corner names it with a few lines
+  of its notes, plus **Update now** and **Not now**. **Update now** downloads the release with a bar
+  and **Cancel**, checks it and installs it next to your version. "Anvil 1.29.0 is ready" means it
+  starts with the next game start; the game you are playing keeps the version it loaded.
+- **Off** sends nothing.
+- **Automatic** will install a new release without a click once the Anvil team signs its releases.
+  Until then it works as **Tell me**, and the question does not offer it.
+
+The first start after an update shows **What's new in Anvil 1.29.0** once, and the panel's
+**What's new** tab keeps the notes of the last releases.
+
+The game and the Manager do not offer two versions again until a newer one is out: one you turned
+down with the Manager's **Not now** or **Go back**, and one Anvil
+[went back from](../troubleshooting/#if-an-update-does-not-start). The Manager's **Check now**
+offers them anyway.
+
+From 1.14 to 1.28, the game only told you about a newer release, with a link to its page, and you
+ran the newer Manager yourself.
 
 ## The Anvil panel
 
@@ -228,13 +240,16 @@ and the badge is back with an amber dot. A plugin that needs one of them waits w
 ```
 <game folder>/
   eu4.exe
-  version.dll                    Anvil
+  version.dll                    Anvil (from 1.29 its loader, which picks the version)
   AnvilManager.exe               installer and plugin manager
   anvil/
     anvil.toml                   optional settings
     anvil.log                    log of the last start
     crashes/                     crash reports of the last 10 crashes
-    plugins/anvil-game/          standard plugins that ship with Anvil
+    versions/current.toml        (from 1.29) which Anvil version starts, and the one kept to go back to
+    versions/<version>/          (from 1.29) Anvil itself, with its standard plugins in plugins/,
+                                 among them anvil-update, which updates Anvil from the game
+    plugins/anvil-game/          standard plugins that ship with Anvil (until 1.28; from 1.29 in versions/<version>/plugins/)
     plugins/anvil-overlay/
     plugins/anvil-log-throttle/
     plugins/anvil-map/           (from 1.16) map modes of other plugins
@@ -247,6 +262,9 @@ and the badge is back with an amber dot. A plugin that needs one of them waits w
     trust.toml                   your approvals of plugins from mods
   anvil-legacy-backup/           EU4DLL or another version.dll the Manager replaced (from 1.16)
 ```
+
+From 1.29, `anvil/versions` holds the version that starts and the one before it, to go back to.
+Older versions are removed once a new one has reached the main menu.
 
 Keep `anvil-game` installed and enabled. It tells other plugins when the game is ready and when
 a game session starts, and plugins that depend on it are skipped without it.
