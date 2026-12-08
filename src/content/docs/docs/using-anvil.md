@@ -264,7 +264,9 @@ and the badge is back with an amber dot. A plugin that needs one of them waits w
 ```
 
 From 1.29, `anvil/versions` holds the version that starts and the one before it, to go back to.
-Older versions are removed once a new one has reached the main menu.
+It also keeps a version that waits for the next start, and, after Anvil
+[went back](../troubleshooting/#if-an-update-does-not-start), the version it went back from, so
+**Try again** can start it. Other versions are removed once a start has reached the main menu.
 
 Keep `anvil-game` installed and enabled. It tells other plugins when the game is ready and when
 a game session starts, and plugins that depend on it are skipped without it.
