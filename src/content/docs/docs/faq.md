@@ -16,7 +16,8 @@ can check every file yourself. The whole answer is on [Is it safe?](../safety/).
 ## Does it work with mods?
 
 Yes. Anvil works with the mods you enable in the launcher. A mod can also bring plugins, which
-load only after you approve them; see [Plugins from mods](../plugins-from-mods/).
+load only after you approve them; see [Plugins from mods](../plugins-from-mods/). From Anvil 1.29
+you can let [the team's list](../plugins-from-mods/#the-teams-list) approve the versions it lists.
 
 ## Does it work with ironman, multiplayer and achievements?
 
@@ -70,8 +71,8 @@ skipped until they are updated, and the game starts as usual
 ### GOG
 
 Anvil runs on the GOG builds that [Does it work on GOG?](#does-it-work-on-gog) lists. On another
-GOG build the game starts, but plugins that use game addresses are skipped and Anvil tells you to
-update ([On GOG](../install/#on-gog)).
+GOG build the game starts, but plugins that use game addresses are skipped and Anvil tells you
+what to do ([On GOG](../install/#on-gog)).
 
 ### Linux and Steam Deck
 
@@ -85,7 +86,7 @@ know comes from a team member's tests on desktop Linux (a Wayland session, Steam
 - Bellows, Hamweard and Tongs work. Plugins from the Steam Workshop, approved in the panel, work
   too. Two copies of the game played one multiplayer game together in one Proton prefix.
 - EU4's display modes **Windowed (Fullscreen)**, **Windowed** and **Fullscreen** all worked.
-- `AnvilManager.exe` finds the running game, but its **Start the game** does not start it: a
+- `AnvilManager.exe` finds the running game, but its **Play EU4** does not start it: a
   console window flashes and closes. Start the game from Steam.
 - Not tried yet: the Steam Deck, Valve's own Proton builds, and Chinese, Japanese or Korean text.
 
@@ -124,13 +125,16 @@ Anvil plugin; its page says what to remove first.
 ### Multiplayer
 
 Give every player the same plugins, at the same versions. Plugins that change gameplay are off in
-multiplayer unless you allow them. During a multiplayer game, Anvil's notice names the active ones
-with a short hash of that set, which every player should see the same. Plugins that declare no
-gameplay change, such as Bellows and Mei, are not in the hash, so compare them by hand.
+multiplayer unless you allow them. During a multiplayer game, Anvil's notice shows a short hash of
+the active ones, which every player should see the same. From Anvil 1.29 this multiplayer code also
+covers Anvil's version and the plugins' files (tried in single player only).
+Plugins that declare no gameplay change, such as Bellows and Mei, are not in the code, so compare
+them by hand.
 
-Our multiplayer tests ran with the game's usual out-of-sync check, the one players get by default,
-which compares the random-number count and seed. We did not run them with `-hardoos`, which compares
-all 140 checksums of the game state, so they do not show that the state stayed identical.
+Most of our multiplayer tests ran with the game's usual out-of-sync check, the one players get by
+default, which compares the random-number count and seed. Only one, with Bellows 2.0.0 and
+Hamweard 1.5.0 on both computers, ran with `-hardoos`, which compares all 140 checksums of the game
+state; the others do not show that the state stayed identical.
 [Multiplayer, ironman and achievements](../multiplayer-ironman/) has what was tested.
 
 ### Where to report a problem

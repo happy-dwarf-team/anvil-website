@@ -48,8 +48,9 @@ Anvil loads it, then takes its changes out of the game while an ironman or multi
 runs, and puts them back afterwards. The log says
 `[<plugin-id>] suspended: affects gameplay and …`. A host alone in a multiplayer game does not
 count yet: the game's own check asks for other players, so suspension starts when the first one
-joins. If the plugin offers it, you can allow it
-there: tick it on the Manager's **Plugins** page, or edit `anvil/anvil.toml`:
+joins. From Anvil 1.29 a suspended plugin also hears no events, such as each frame or each day of
+the game, until it is resumed; before, only its changes were out. If the plugin offers it, you can
+allow it there: tick it on the Manager's **Plugins** page, or edit `anvil/anvil.toml`:
 
 ```toml
 allow_ironman = ["tongs"]
@@ -80,13 +81,21 @@ ends. Ironman alone locks nothing, and settings such as keys or logging stay fre
 a game the overlay shows the code a multiplayer game started now would have, so players can
 compare it in the lobby, and again after the start.
 
+From Anvil 1.29 the code also covers Anvil's version and the files of each plugin that changes the
+game as they loaded, so two copies of one version with different files give different codes. A
+plugin that says it does not change the game is not in the code, and a plugin is native code that
+can do more than it says; the notice says both. Tried in single player only, with the code of a
+multiplayer game started now.
+
 ## Notices in the game
 
 During a session, a notice in the top right corner says what Anvil does there:
 
-- **Multiplayer** shows in every multiplayer game. It names the plugins that change the game
-  with a short hash of the set, which every player should see the same, or says that none acts.
-  From Anvil 1.14 its **x** closes it until that session ends; the next session shows it again.
+- **Multiplayer** shows in every multiplayer game. It shows a short hash of the plugins that
+  change the game and act, which every player should see the same, with how many act, or says
+  that none acts. From Anvil 1.29 it reads "Multiplayer code: XXXX-XXXX-XXXX-XXXX. Every player
+  should see the same." and says what the code covers. From Anvil 1.14 its **x** closes it until
+  that session ends; the next session shows it again.
 - **Ironman with gameplay plugins** shows while a plugin you allowed in ironman acts. It says
   that achievements stay enabled but such plugins may break Paradox's rules for them, and it
   cannot be closed. From Anvil 1.22 it also names the plugins and modules that act because you allowed them.

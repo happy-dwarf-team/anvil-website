@@ -85,7 +85,11 @@ ownership. A hook whose relocated bytes contain `JRCXZ` or `LOOP*`, or that has 
 whose relocated bytes hold a short branch (`Jcc rel8`, `JMP rel8`) before their last
 instruction, whose overwritten bytes are all `??`, or which would copy bytes past the declared
 ones ([anvil#535](https://github.com/happy-dwarf-team/anvil/issues/535),
-[#536](https://github.com/happy-dwarf-team/anvil/issues/536)).
+[#536](https://github.com/happy-dwarf-team/anvil/issues/536)). From Anvil 1.29 a hook that goes
+back in, after a suspension or after every link was removed and one is requested again, first
+checks the bytes under its jump: when something outside Anvil changed them meanwhile, the site
+stays out and the request is refused with "the bytes there are no longer the ones the hook was
+made for".
 
 ### Reading the game
 
@@ -124,6 +128,23 @@ Names are `<plugin-id>.<service>`, and a service lives for the whole session. Ad
 functions at the end of the struct (consumers check `size`); a breaking change gets a new
 major version. Publish the struct in a header of your plugin.
 
+A consumer may meet a provider older than the header it was built with, whose table ends
+sooner. In C, check a function with the header's `*_HAS` macro before you call it. From the SDK
+of Anvil 1.29, C++ has `host.service_table<T>(name, version)`: an `anvil::Table<T>` that reads
+(`read`), checks (`has`) and calls (`call`) a field only when the provider's `size` covers it,
+and whose `call` throws `anvil::Error(ANVIL_ERROR_UNSUPPORTED)` otherwise. `host.service` still
+gives the raw pointer. [Versions](#versions) says how Anvil's own services grow.
+
+```cpp
+auto world = host.service_table<AnvilGameWorldService>(ANVIL_GAME_WORLD_SERVICE,
+                                                       ANVIL_GAME_WORLD_SERVICE_VERSION);
+AnvilGameTag tags[256];
+uint32_t count = 0;
+if (world.has(&AnvilGameWorldService::countries)) {
+    world.call(&AnvilGameWorldService::countries, ANVIL_GAME_COUNTRIES_ON_MAP, tags, 256, &count);
+}
+```
+
 ## Events
 
 `subscribe(self, event, callback, context)` and `publish(self, event, payload)` deliver
@@ -135,6 +156,24 @@ events synchronously on the publishing thread. A plugin publishes only events na
 | `anvil.plugins_loaded` | Every plugin has been processed. |
 | `anvil.suspended` | To the plugin itself: its changes are out of the game (an ironman or multiplayer session). Stop its threads. |
 | `anvil.resumed` | To the plugin itself: its changes are back. |
+
+From Anvil 1.29:
+
+- `unsubscribe(self, event, callback, context)` ends the earliest subscription made with those
+  arguments, or answers `ANVIL_ERROR_NOT_FOUND`. Once it returns, no call of that subscription
+  starts on this thread, also later in a publish under way, but a publish on another thread may
+  still call it once: free the context only when no other thread can be publishing the event.
+  Check `ANVIL_HOST_HAS(host, unsubscribe)`. In C++ `host.subscribe` returns an
+  `anvil::Subscription`, whose `end()` does this and answers `ANVIL_ERROR_UNSUPPORTED` on an
+  older Anvil, which keeps the subscription; dropping the value does not end it. The Rust crate
+  has no wrapper for it yet.
+- A publish neither allocates nor copies, so an event published every frame costs no heap. A
+  subscription made during a publish is first called by the next one.
+- While Anvil suspends a plugin or a module, its subscriptions get no event but
+  `anvil.suspended` and `anvil.resumed`. Before 1.29 they kept hearing every event.
+- `subscribe` logs a warning for a name nobody can publish: an `anvil.` name Anvil does not
+  have, or one not of the form `<plugin-id>.<name>`. Once every plugin is processed, the log has
+  an info line for each subscription to an event of a plugin that did not load at this start.
 
 ### anvil-game
 
@@ -154,6 +193,24 @@ All its events are published on the game's main thread:
 | `anvil-game.war` | `AnvilGameWarChange` | From Anvil 1.11: a war started or ended, compared once a game day. Not for the wars a session starts with: ask `war_ids` then. From Anvil 1.26 a war is told apart by its address, start date and original sides, so a new war the game puts at a gone war's address gives that war's end and then the new war's start. |
 | `anvil-game.pending_event` | `AnvilGamePendingChange` | From Anvil 1.21: an event of the player's own country came (`ANVIL_GAME_PENDING_ADDED`) or left (`ANVIL_GAME_PENDING_REMOVED`: chosen by the player, a plugin or the game), after the outer frame, also while the game is paused. Not for the events a session starts with, nor when the player's country changes: ask `pending_events` then. |
 | `anvil-game.oos` | `AnvilGameOosChange` | From Anvil 1.14: the session's [out-of-sync flags](#out-of-sync) changed, after the outer frame. `flags` and `previous` hold them now and before, `session` is the session's number. |
+| `anvil-game.province_owner` | `AnvilGameProvinceOwnerChange` | From Anvil 1.29: a province changed owner, one event per province with the `owner` now and the `previous` one (`""` for none), after the outer frame of the day it happened and after that day's `anvil-game.war`. The owners are compared once a game day, so a change undone within the day is not told, and one made while the game is paused (a peace signed in a pause) comes with the next day. Not for the owners a session starts with: read `province` then. |
+| `anvil-game.save` | `AnvilGameSave` | From Anvil 1.29: the game saved, or tried to: the save window, an autosave, an ironman or a cloud save, with the `name`, the `ANVIL_GAME_SAVE_*` flags, the game's `status` (0 when written) and the date. Not the console's save, a multiplayer hot-join's or an out-of-sync dump, which the game writes another way. Before that frame's `anvil-game.session`. |
+| `anvil-game.load` | `AnvilGameLoad` | From Anvil 1.29: the game loaded a save, or tried to (`loaded` 0), from the main menu, the load window, a multiplayer join or a plugin's work, with the file's `name`. Before the `anvil-game.session` of the session it begins. |
+| `anvil-game.peace` | `AnvilGamePeace` | From Anvil 1.29: a peace treaty was signed, whoever offered it (the player's peace window, the AI, a demand accepted), with the `war`'s id, the `giver` and the `taker`, the number of `terms` and `ANVIL_GAME_PEACE_DEMAND` or `_WHITE`. Before that frame's `anvil-game.war` and `anvil-game.province_owner`, which tell what the terms changed. A war that ends without a treaty comes only as the end in `anvil-game.war`. |
+
+From Anvil 1.29 the service also has `supports(capability)`: whether this `anvil-game` publishes
+an event on this game build. Ask it with `ANVIL_GAME_SUPPORTS(game, ANVIL_GAME_CAN_EVENT_PEACE)`
+and the other `ANVIL_GAME_CAN_EVENT_*` numbers before you rely on an event, since a port to
+another game build may leave one out. An `anvil-game` before 1.29 has no `supports` and the macro
+answers 0; `anvil_game.h` says which events such a provider publishes, and the Rust
+`Game::supports` answers that way for it.
+
+The events `province_owner`, `save`, `load` and `peace` only tell what the game did, after it did it, so a plugin that listens
+to them needs no `affects_gameplay = true` and hears them in ironman and multiplayer too. Each
+machine of a multiplayer game tells its own saves and loads (every machine makes its autosave, a
+joining client loads the host's save); the owner changes and the peaces come from the shared
+campaign, so they should be the same on every machine. They were tried in single player on Steam
+1.37.5 (December 2026), not in multiplayer, ironman or on GOG.
 
 Its service `anvil-game.game` (version 1, `AnvilGameService`) has `ready`,
 `main_thread_id`, `frame_number`, `session` and `run_on_main_thread(work, context)`, which
@@ -259,6 +316,13 @@ running campaign, with no game addresses of your own. Depend on `anvil-game` wit
 `version = "^1.11.0"`, and treat a NULL service as "not on this build": a port of `anvil-game` to
 a new game build may leave the world out.
 
+The calls answer on the game's main thread after a frame: in a handler of an `anvil-game` event
+or in work for the main thread. From Anvil 1.29 they also answer inside the callbacks
+`anvil-script` makes, a script effect's `execute` and `describe` and the day end. A plugin that
+reads there asks for version 2 of the service (`ANVIL_GAME_WORLD_SERVICE_VERSION_2`, the same
+table), which an older Anvil does not have. See
+[Script effects and the day end](#script-effects-and-the-day-end).
+
 | Call | Gives |
 | --- | --- |
 | `player(&tag)` | The country the game treats as the player's |
@@ -302,6 +366,9 @@ a new game build may leave the world out.
 | `region_name(region, ...)`, `region_key(region, ...)` | A region's name as the game shows it, and its script key such as `baltic_sea_region` (1.25) |
 | `province_triggered_modifier_keys(province, keys, capacity, &length)` | The keys of the province triggered modifiers the province was given (`add_province_triggered_modifier`), in the game's order, whether or not their triggers hold now; with `province_timed_modifier_keys` they are every key `has_province_modifier` looks for (1.25) |
 | `province_key(province, key, ...)`, `country_key(tag, key, ...)` | The script key of a province's religion, culture, trade goods, the group of its religion or culture, or its area, region, superregion, continent or trade node, or of a country's state religion, primary culture and their groups (`ANVIL_GAME_KEY_RELIGION`, `_CULTURE`, `_TRADE_GOODS`, `_RELIGION_GROUP`, `_CULTURE_GROUP`, `_AREA`, `_REGION`, `_SUPERREGION`, `_CONTINENT`, `_TRADE_NODE`), as the game's files write it, such as `orthodox`, `grain` or `scandinavia_region`; `ANVIL_ERROR_NOT_FOUND` when there is none (1.26) |
+| `countries(which, tags, capacity, &count)` | The game's countries in the order of its own list: `ANVIL_GAME_COUNTRIES_ALL`, also those that own no province now (rebels, pirates, nations a player may release or form), or `ANVIL_GAME_COUNTRIES_ON_MAP`, those that own one; never the observer's pseudo-country (1.29) |
+| `country_name(tag, ...)`, `country_adjective(tag, ...)` | A country's name and adjective as its windows and the map show them: a name a player gave it, its revolutionary form's, or its tag's (1.29) |
+| `localised(key, ...)` | The game's text for a localisation key, such as `prestige` or a mod's own key, with the colour codes left out and `$...$` placeholders as written; `ANVIL_ERROR_NOT_FOUND` for a key the game does not have (1.29) |
 
 The calls marked 1.15, 1.20, 1.21, 1.22, 1.23, 1.24, 1.25 and 1.26 were added within version 1: depend on `anvil-game` with
 `version = "^1.15.0"`, `"^1.20.0"`, `"^1.21.0"`, `"^1.22.0"`, `"^1.23.0"`, `"^1.24.0"`, `"^1.25.0"` or `"^1.26.0"`, or check `ANVIL_GAME_WORLD_HAS(world, selected_units)`,
@@ -310,14 +377,22 @@ The calls marked 1.15, 1.20, 1.21, 1.22, 1.23, 1.24, 1.25 and 1.26 were added wi
 `ANVIL_GAME_WORLD_HAS(world, country_subjects)`, `ANVIL_GAME_WORLD_HAS(world, player_tags)` or
 `ANVIL_GAME_WORLD_HAS(world, unit_at)`, `ANVIL_GAME_WORLD_HAS(world, region_key)` or
 `ANVIL_GAME_WORLD_HAS(world, province_triggered_modifier_keys)` or `ANVIL_GAME_WORLD_HAS(world, country_key)`
-before calling them. The three map calls of 1.24, the four calls of 1.25 and the two of 1.26 answer
-`ANVIL_ERROR_NOT_DECLARED` on a game build whose port leaves them out.
+before calling them. For the four calls of 1.29 depend on `"^1.29.0"` or check
+`ANVIL_GAME_WORLD_HAS(world, localised)`. The three map calls of 1.24, the four calls of 1.25, the
+two of 1.26 and the four of 1.29 answer `ANVIL_ERROR_NOT_DECLARED` on a game build whose port leaves
+them out.
 
 - **When:** only on the main thread after a frame, in a handler of an `anvil-game` event or in
   `run_on_main_thread` work, while a session runs. Anywhere else a call answers
   `ANVIL_ERROR_WRONG_PHASE` and reads nothing.
 - **Structs:** set `size` to `sizeof` the struct before a call. Values marked x 1000 in the
-  header are as the game stores them, so 4500 is 4.5.
+  header are as the game stores them, so 4500 is 4.5. From Anvil 1.29 `size` comes back as what
+  was written: less than yours when your header is newer than `anvil-game`, so a field past it
+  was not filled. An older `anvil-game` leaves your size there.
+- **Province flags:** from Anvil 1.29 the service also has `supports`. Ask
+  `ANVIL_GAME_WORLD_SUPPORTS(world, ANVIL_GAME_WORLD_CAN_PROVINCE_HRE)` (and `_CITY`, `_COASTAL`,
+  `_STATE`) whether a flag of `province` can be set at all: without it the flag reads 0 whatever
+  the province is. The Rust `World::supports` also answers for an older `anvil-game`.
 - **Lists and names:** the buffers are yours. They are filled as far as they fit and the count
   or length gets the whole size, so a capacity of 0 asks for it.
 - **Modifiers:** ask for an id once, at the start of a session or the first time you need it; it
@@ -327,7 +402,9 @@ before calling them. The three map calls of 1.24, the four calls of 1.25 and the
 - **Units:** a unit is read by its country and its id. `ANVIL_ERROR_NOT_FOUND` means it is gone
   (disbanded, merged or destroyed), and `unit_leader_name` answers it also for a unit without a
   leader. `strength` is x 1000, so for an army it is the number of men. The selection can hold
-  units of other countries, since the game lets a player select them to look.
+  units of other countries, since the game lets a player select them to look. From Anvil 1.29 a
+  unit or a war read by its id walks the game's list only up to it, as the game's own lookups do,
+  so reading every unit of a country one by one no longer reads its whole list for each.
 - **Rulers, heirs and consorts:** `kind` is `ANVIL_GAME_MONARCH_RULER`, `_HEIR` or `_CONSORT`.
   A country without an heir or consort answers `ANVIL_ERROR_NOT_FOUND`. The game keeps a shared
   placeholder person there, which an effect on a missing heir can change; Anvil never reads it,
@@ -378,6 +455,17 @@ before calling them. The three map calls of 1.24, the four calls of 1.25 and the
   the game does not clamp, so it is not the opinion. A truce has no end date here, since the
   game works it out. In multiplayer every country's trust, favors and opinions can be read,
   which is more than a player sees, so a plugin that shows them does not enter the catalog.
+- **Countries, names and localised text (1.29):** `countries` walks the game's list once and
+  leaves out its first entry, a placeholder with no tag. The names and texts come in UTF-8 from
+  the game's own lookups, which change nothing, in the language the game runs in: two machines
+  of a multiplayer game can get different words for the same tag or key. The game finds a key
+  by a 32-bit hash, so a key it does not have can, rarely, answer another key's text, as it
+  would in the game's windows. Tried in single player on Steam 1.37.5 (December 2026).
+- **Faults:** a read that faults, such as one under a session a load is tearing down, costs that
+  answer only (`ANVIL_ERROR_INTERNAL`). From Anvil 1.29 a fault inside a call into the game that
+  changes something, allocates on the game's heap or takes a lock (the exploration lists, the
+  camera's pan, `user_dir`'s lookup) is no longer swallowed: it goes to the crash report, as one
+  inside a command always did.
 - **Cost:** a province takes about 100 ns and a pass over the map about 0.6 ms. A modifier
   read takes about 40 ns and a unit about 0.7 µs (Steam 1.37.5, lab machine). A ruler takes
   about 80 ns, and a country's 110 flags about 3 µs (Steam 1.37.5 and GOG 1.37.5.2, lab machine,
@@ -479,6 +567,36 @@ panels->show(panel, 1);
   work, and an older overlay refuses the kind with `ANVIL_ERROR_INVALID_ARGUMENT`.
 - The overlay runs on Direct3D 9: on the OpenGL renderer the calls work and nothing is drawn.
 
+From Anvil 1.29.0 a window hears its events and has more kinds of rows
+([ADR 0019](https://github.com/happy-dwarf-team/anvil/blob/main/docs/adr/0019-panel-events-and-rows.md)).
+Check `ANVIL_PANEL_HAS(panels, set_refresh)`, which covers all of it, or depend on `anvil-overlay`
+with `version = "^1.29.0"`.
+
+- **Events:** `on_event(panel, handler, context)` hears `ANVIL_PANEL_EVENT_SHOWN` and `_HIDDEN`
+  when the player or the plugin shows or hides the window, `_REFRESH` every
+  `set_refresh(panel, interval_ms)` (100 ms to an hour; 0, the default, for none) while it is
+  shown and drawn, and `_CHANGED` with the row's `id` and new `state` when the player folds a
+  heading or ticks a checkbox. Events run like clicks, on the main thread after a frame, so a
+  handler may read the world and call `set_rows`; return soon, since the next frame waits. A
+  window that needs fresh rows only while the player looks needs no thread of its own: fill the
+  rows at `SHOWN` and at each `REFRESH`. Without `anvil-game`, `on_event` answers
+  `ANVIL_ERROR_UNSUPPORTED`.
+- **Rows:** `ANVIL_PANEL_HEADING` is a heading that folds, open while `state` is nonzero; the
+  rows under it are yours to send while it is open and leave out while it is closed.
+  `ANVIL_PANEL_CHECKBOX` is ticked while `state` is nonzero. `ANVIL_PANEL_COLUMNS` holds cells,
+  `label` and up to seven `cells`, which line up with the column rows next to it; one with
+  `state` nonzero is a header row. Any row can take an `indent` of 0 to 8 steps. A click flips a
+  heading or a checkbox at once, and your next `set_rows` says what stays.
+- The new kinds need rows of at least `ANVIL_PANEL_ROW_SIZE_2` bytes, which `sizeof(AnvilPanelRow)`
+  of the 1.29 header is. An older overlay refuses them with `ANVIL_ERROR_INVALID_ARGUMENT` and
+  ignores the new fields.
+- In Rust: `Row::Heading`, `Row::Checkbox`, `Row::Columns`, `Row::Indent(n)` for the rows after
+  it, `Panel::on_event`, `Panel::set_refresh` and `Panels::has_events` (`anvil-sdk` 0.5.1). The
+  example [`panel-rust`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/panel-rust)
+  reads the world only while its window is shown.
+- Tried in the game with that example in single player (EU4 1.37.5, December 2026): the window
+  refreshed once a second while shown. Hiding it in the game was not checked.
+
 For a window in the game's own interface you need your own addresses; there is no service for
 that yet.
 
@@ -573,7 +691,7 @@ a click; that every machine then runs it alike has not been tested in a live mul
 | `ANVIL_GAME_COMMAND_SPLIT` | One army or navy splits in half, rounded up, as the button does |
 | `ANVIL_GAME_COMMAND_EVENT_OPTION` | Version 2: chooses an option of the local player's pending event, as its button does |
 | `ANVIL_GAME_COMMAND_SPEED` | Version 3 (Anvil 1.22): sets the game speed (`speed`, 1 to 5) as clicks on the speed bar would; nothing while the in-game menu is open, and in multiplayer only the host can |
-| `ANVIL_GAME_COMMAND_EXPLORE` | Version 3: armies explore the land, fleets circumnavigate, or units that explore stop (`explore`); an intent, as for drill. A fleet's sea or coast exploration is not posted yet; from 1.25 the world's `exploration_regions` lists the regions the game would offer |
+| `ANVIL_GAME_COMMAND_EXPLORE` | Version 3: armies explore the land, fleets circumnavigate, or units that explore stop (`explore`); an intent, as for drill. Stopping (`ANVIL_GAME_EXPLORE_STOP`) works from Anvil 1.29, which posts the game's own stop command, as a panel's Cancel does; a fleet the game does not let stop where it is counts as `refused`. Before 1.29 the game dropped the stop and the unit went on exploring. From Anvil 1.29 fleets also explore the sea zones (`ANVIL_GAME_EXPLORE_SEA`) or the coast (`_COAST`) of a `region`, as the naval exploration dialog does (below) |
 | `ANVIL_GAME_COMMAND_MOVE` | Version 3: armies or fleets move to `province`, as a right-click's plain move; `ANVIL_GAME_COMMAND_QUEUE` adds to the path as Shift. A move the game does not allow now counts as `refused` |
 | `ANVIL_GAME_COMMAND_SIEGE_AREA`, `_SUPPRESS_AREA` | Version 3: for each army, a click on the map area of `province` in the siege or rebel-suppression map mode: the area joins the army's autonomous siege or rebel hunt, or leaves it; the game checks it and posts the command, otherwise `refused` |
 
@@ -583,9 +701,62 @@ a click; that every machine then runs it alike has not been tested in a live mul
   answer is `ANVIL_ERROR_WRONG_PHASE`. At most 64 units a call and 256 commands a frame.
 - `posted` means queued, not done: read the world a few frames later. An event option needs its
   button enabled now, so try again a frame later after `ANVIL_ERROR_WRONG_PHASE`.
-- Ask for the newest version first (3, then 2, then 1). Depend on `anvil-game` with
-  `version = "^1.17.0"`, or `"^1.22.0"` for the version 3 types. In Rust:
-  `Commands::set_speed`, `explore`, `move_to`, `siege_area` and `suppress_area` (`anvil-sdk` 0.1.10).
+- **Sea and coast exploration** (1.29): `region` is an index from the world's
+  `exploration_regions` for that fleet and that list. The service reads each fleet's list first
+  and answers `ANVIL_ERROR_NOT_FOUND`, posting nothing, when one of them does not list it, since
+  the game's command does not check it. It is not an intent: every fleet given gets the command,
+  and the new region replaces the one a fleet explores. In EU4 1.37.5 the game then lets only a
+  fleet in port with an explorer and at least three light or heavy ships explore (transports do
+  not count), and `posted` counts the others too. Tried in single player on Steam 1.37.5 and GOG
+  1.37.5.2 (December 2026).
+- Ask for version 3 (then 2, then 1 on an older `anvil-game`). From Anvil 1.29 a new type or
+  value raises no version: ask `ANVIL_GAME_COMMANDS_SUPPORTS(commands, ANVIL_GAME_COMMANDS_CAN_EXPLORE_SEA)`
+  and the other `ANVIL_GAME_COMMANDS_CAN_*` numbers, which also say whether this game build has
+  the type. An `anvil-game` before 1.29 has no `supports`: it posts the types of the version you
+  found, and never sea or coast exploration.
+- Depend on `anvil-game` with `version = "^1.17.0"`, `"^1.22.0"` for the version 3 types and
+  `"^1.29.0"` for sea and coast exploration. In Rust: `Commands::set_speed`, `explore`,
+  `move_to`, `siege_area` and `suppress_area` (`anvil-sdk` 0.1.10), and `Commands::supports` with
+  `Explore::Sea(region)` and `Explore::Coast(region)` (`anvil-sdk` 0.5.1).
+
+### The game's primitives
+
+From Anvil 1.29 the service `anvil-game.primitives` (version 1, `AnvilGamePrimitivesService` in
+`anvil_game.h`) gives a plugin with hooks of its own the game's building blocks, so it need not
+declare their addresses in its own `symbols.toml`. `anvil-game` declares and checks them for every
+supported build; `get_service` gives NULL with an older `anvil-game` and on a build whose port
+leaves them out.
+
+| Call | Does what |
+| --- | --- |
+| `alloc(size)`, `free(memory)` | The game's own allocator, for memory the game frees itself; `alloc` never answers NULL |
+| `string_assign(text, chars, count)`, `string_free(text)` | The game's `std::string` (`AnvilGameString`): give it a copy of the text, or clear it |
+| `root(&out)` | The game's root object, which holds its state; `ANVIL_ERROR_WRONG_PHASE` before the game made it |
+| `date_now(&date, &hours)` | The date in the root now: inside the game's update (a hook of yours, a day end) the day the update works on, where the game service's `date` keeps the last frame's |
+| `console(tokens, count, utf8, capacity, &length, &success)` | Runs one console command as the player's console runs a line, with the game's answer and its verdict |
+| `console_as(self, tokens, count, utf8, capacity, &length, &success)` | The same line for your plugin, with the checks of `anvil-game.commands`; prefer it to `console` |
+
+- `alloc`, `free`, `string_assign` and `string_free` are the game's functions themselves: call them
+  on any thread and inside your hooks. A fault inside one is yours, as in any call into the game.
+  They work on this process's memory and change nothing of the campaign.
+- `console` runs only on the main thread after a frame (an `anvil-game` handler or queued work),
+  in a session or in the menus. The game's own gates stay, being in its dispatcher: where the game
+  refuses the player a command, which it does for most of them in multiplayer and ironman, it
+  refuses this call too. A command it lets through changes this machine only, at once and outside
+  the game's update, as the player's console does: a gameplay plugin changes the world through
+  scripted effect runs of `anvil-script` instead. A fault inside a command goes to the crash
+  report.
+- `console_as` takes your plugin's handle and runs the same line at the same moment, but only for
+  a plugin with `affects_gameplay = true` while Anvil has not suspended it (ironman or multiplayer
+  without the player's opt-in): otherwise it answers `ANVIL_ERROR_UNSUPPORTED` or
+  `ANVIL_ERROR_SUSPENDED` and nothing reaches the game. `anvil.log` names the plugin and the
+  command before the line runs. `console` checks no caller and stays for plugins built against
+  it; check for `console_as` with `ANVIL_GAME_PRIMITIVES_HAS(service, console_as)`.
+- `root` and `date_now` only read, from any thread. What you read through `root` at offsets of
+  your own is your own read, outside the rules of [the world](#the-world).
+- Depend on `anvil-game` with `version = "^1.29.0"`. In Rust: `anvil::primitives::Primitives`
+  (`anvil-sdk` 0.5.1).
+- Tried in single player on Steam 1.37.5 (December 2026), not in multiplayer or ironman.
 
 ### Map modes
 
@@ -632,8 +803,8 @@ files, their rules and examples are on [Map modes from mod files](../map-mode-fi
 
 The standard plugin `anvil-script`, in
 [`anvil_script.h`](https://github.com/happy-dwarf-team/anvil/blob/main/include/anvil/anvil_script.h),
-is for gameplay plugins (`affects_gameplay = true`), and from 1.20 it also tells mods which
-plugins are on:
+is for gameplay plugins (`affects_gameplay = true`), from 1.20 it also tells mods which
+plugins are on, and from 1.29 any plugin can ask it the game's own triggers:
 
 - **Script effects** (from Anvil 1.16, `anvil-script.effects`): a plugin with `phase = "early"`
   registers keys such as `my_plugin_set_terrain` in its load, and a mod writes
@@ -642,9 +813,85 @@ plugins are on:
   scope, and `describe` for the tooltip line. A key is the plugin's id with `-` as `_`, then
   `_<name>`. Example:
   [`hello-script`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/hello-script).
+- **Effects with a block** (from Anvil 1.29, version 2 of `anvil-script.effects`): register the
+  key with the flag `ANVIL_SCRIPT_EFFECT_BLOCK`, and a mod can also write
+  `my_plugin_develop = { amount = 2 note = "the capital" }`. The callbacks get the block's
+  members in the call's `members` and `member_count`, each a name and a value as text, in the
+  file's order. A block takes 32 members, a name of up to 63 bytes and a value of up to 255. A
+  member whose value is itself a block is left out, with one line in `anvil.log`. The same key
+  with a plain value still works. Version 1 of the service refuses the flag.
 - **The day end** (from Anvil 1.18, `anvil-script.day_end`): a callback once a game day, on the
   main thread after the game has finished the day, before it compares checksums in multiplayer,
   with flags for a new month and a new year. Subscribe in the plugin's load.
+- **Reading the world there** (from Anvil 1.29): inside `execute`, `describe` and the day end
+  callback, [the world](#the-world) answers through version 2 of `anvil-game.world`. At the day
+  end it reads the finished day; in `execute` and `describe` a command or a day that is still
+  running. The five calls about one player's screen (`selected_units`, `province_view`,
+  `selected_province`, `province_at`, `unit_at`) still answer `ANVIL_ERROR_WRONG_PHASE` there.
+- **Changing the world there** (from Anvil 1.29, `anvil-script.scripted_effects`): `run` runs a
+  scripted effect of a mod (a file in `common/scripted_effects`) by its name, with up to 16
+  arguments in place of its `$NAME$` words, on a province or on a country. The game's own
+  effects make the change, so the plugin writes nothing to the game's memory. It works only
+  inside the plugin's own `execute` and its own day end callback; anywhere else, also in
+  `describe`, it answers `ANVIL_ERROR_WRONG_PHASE`. A name, a tag or a province the game does
+  not have is `ANVIL_ERROR_NOT_FOUND`. Random effects inside a run draw from a seed the service
+  derives (from the date at a day end, from the effect's scope in an `execute`, then from the
+  run's target), not from the game's random stream.
+
+  ```
+  # the mod: common/scripted_effects/my_plugin.txt
+  my_plugin_add_base_tax = { add_base_tax = $AMOUNT$ }
+  ```
+
+  ```c
+  /* the plugin, inside its execute or its day end callback */
+  const AnvilScriptArgument arguments[] = {{"AMOUNT", "2"}};
+  AnvilScriptRun run = {sizeof run};
+  run.effect = "my_plugin_add_base_tax";
+  run.arguments = arguments;
+  run.argument_count = 1;
+  run.province = call->scope.province;
+  AnvilResult result = scripted->run(self, &run);
+  ```
+
+  The example [`hello-script`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/hello-script)
+  does all of it with a mod of its own: an effect with a block that reads a province, raises its
+  base tax and reads it again, and a day end that acts on the first day of each year.
+- **Asking the game's triggers** (from Anvil 1.29, `anvil-script.triggers`, for any plugin, since
+  a question changes nothing): `compile` hands a text, what a mod writes inside a `limit` or a
+  `potential`, to the game's own reader once, and `evaluate` answers true or false on a province
+  or a country, with ROOT that scope or another country. Every trigger the game has works, and a
+  mod's scripted triggers by name with their arguments. Compile on the main thread once the game
+  is ready, best when the plugin reads its own files, so that a mistake shows at the start;
+  evaluate where [the world](#the-world) answers: on the main thread after a frame, and inside the
+  day end, `execute` and `describe`. A plugin holds at most 1024 compiled triggers; `release`
+  gives one back.
+
+  ```c
+  /* once the game is ready, on the main thread */
+  const AnvilScriptTriggersService *triggers =
+      host->get_service(self, ANVIL_SCRIPT_TRIGGERS_SERVICE, 1);
+  AnvilScriptTrigger *lost_core = NULL;
+  triggers->compile(self, "is_core = ROOT NOT = { owned_by = ROOT }",
+                    "lost cores", &lost_core);
+
+  /* later: is Moskva a core of Russia's that Russia does not hold? */
+  AnvilScriptTriggerScope scope = {sizeof scope};
+  scope.province = 295;
+  memcpy(scope.root, "RUS", 4);
+  uint32_t yes = 0;
+  AnvilResult result = triggers->evaluate(self, lost_core, &scope, &yes);
+  ```
+
+  A text the game's reader finds a fault in, or a trigger it does not know, is
+  `ANVIL_ERROR_INVALID_ARGUMENT`, and `anvil.log` names the text by the `source` you passed. The
+  game's own lines go to `error.log`; they name no file and count lines from the text's first, so
+  name a text read from a file by its file and line in `source`. An evaluation writes nothing in
+  the game and draws no random number. In the team's test on Steam, in single player, one trigger
+  on each of 4941 provinces took 1.3 ms in all
+  ([specification](https://github.com/happy-dwarf-team/anvil/blob/main/docs/spec/script-triggers-v1.md),
+  section 8); it was not tried in multiplayer, in ironman or on GOG. Mods get the same through
+  the [`trigger` rule](../map-mode-files/#a-game-trigger) of map mode files, with no plugin.
 - **`has_dlc` for plugins** (from Anvil 1.20, for any plugin, with no code in it): a mod writes
   `has_dlc = "anvil:<id>"` with a plugin's id as its `plugin.toml` writes it, quoted and in
   lowercase. It is true in a single-player campaign when that plugin is loaded and not
@@ -679,9 +926,14 @@ their counts as they happen. Its own script errors panel reads the same table.
   `anvil-sdk` 0.1.8.
 
 In multiplayer every machine runs the same effects and day ends, so the plugin must be on every
-machine and give the same result. While Anvil suspends the plugin, its effects do nothing and its
-callback is not called. Inside both, the world answers `ANVIL_ERROR_WRONG_PHASE`. Depend on
-`anvil-script` with `version = "^1.16.0"` for effects and `"^1.18.0"` for the day end. A
+machine and give the same result: what it runs must not depend on a clock, a file, a setting or
+the local player. While Anvil suspends the plugin, its effects do nothing and its callback is
+not called, so it runs nothing either. Scripted effect runs were tried in single player only;
+no multiplayer game has run with a plugin that uses them. Until Anvil 1.28 the world answers
+`ANVIL_ERROR_WRONG_PHASE` inside both. Depend on
+`anvil-script` with `version = "^1.16.0"` for effects, `"^1.18.0"` for the day end and
+`"^1.29.0"` for an effect with a block, for scripted effect runs and for triggers (a plugin that
+only asks triggers needs no `affects_gameplay = true`). A
 plugin that only wants mods to see it needs no dependency: the player needs Anvil 1.20 or
 newer, and with an older one the gate is false.
 
@@ -696,6 +948,9 @@ and look it up with `get_service`; an older Anvil returns `NULL`. The list is re
 any plugin loads, and does not change during the process. `profile()` answers
 `ANVIL_ERROR_NOT_DECLARED` for a plugin whose `settings.toml` has no profile selector
 ([ADR 0015](https://github.com/happy-dwarf-team/anvil/blob/main/docs/adr/0015-settings-profiles-by-mod-set.md)).
+From Anvil 1.29 `folder(index, &out)` gives a mod's folder, its descriptor's `path` made absolute
+(the folder may not exist), and `ANVIL_ERROR_UNSUPPORTED` for a zipped mod; check
+`ANVIL_MODSET_HAS(modset, folder)`. In Rust: `anvil::modset::Modset::folder` (`anvil-sdk` 0.5.1).
 
 ## Start-up benchmark
 
@@ -762,8 +1017,10 @@ anvil::plugin!(Hello);
   where Anvil writes the rest of the chain.
 - `anvil::game`, `anvil::world`, `anvil::commands`, `anvil::camera` (from `anvil-sdk` 0.2:
   `Camera::view` and `Camera::pan`), `anvil::panel`, `anvil::input`,
-  `anvil::map`, `anvil::script` (the day end, and from `anvil-sdk` 0.1.7 the script effects as
-  `anvil::script::Effects`), `anvil::log_throttle` (from `anvil-sdk` 0.1.8) and `anvil::benchmark`
+  `anvil::map`, `anvil::script` (the day end, from `anvil-sdk` 0.1.7 the script effects as
+  `anvil::script::Effects`, and from 0.5.1 `Effects::register_block`,
+  `anvil::script::ScriptedEffects`, with `World::version` saying whether the world answers inside
+  them, and `anvil::script::Triggers` with `TriggerScope`), `anvil::log_throttle` (from `anvil-sdk` 0.1.8) and `anvil::benchmark`
   wrap the services above; from `anvil-sdk`
   0.1.8 `anvil::world` also reads rulers, flags and variables (`World::monarch`,
   `World::country_flags`, `World::country_variable` and the rest), and from 0.1.9 pending events
@@ -785,9 +1042,22 @@ anvil::plugin!(Hello);
   `city` and `coastal`. 0.3 changes two things: `Row` is `#[non_exhaustive]`, so a `match` on it needs a
   `_` arm, and code that builds a `Province` itself needs the three new fields. From `anvil-sdk` 0.4
   (Anvil 1.27), `Province` also has `state`, `local_autonomy`, `devastation` and `trade_power`, which
-  code that builds a `Province` itself needs too. Write `anvil-sdk = "0.4"` in `Cargo.toml`.
-  A function the running service
-  is too old to have answers `Unsupported`.
+  code that builds a `Province` itself needs too.
+- `anvil-sdk` 0.5.1 goes with Anvil 1.29. The versions between 0.4.2 and 0.5.1 were never
+  published, so 0.5.1 is the first on crates.io with this release's calls, the script calls above
+  included. The host calls take typed ids: `anvil gen --lang rust-sdk` writes every symbol in
+  `sym::typed` with its kind and every setting in `cfg::typed` with its type (read it with
+  `Host::setting`), so a slot in `mid_hook` or a setting where a symbol belongs no longer
+  compiles; a plain `u32` id still fits every call. `Host::current()` inside a callback that a
+  module's host registered is that module's host. New are `anvil::primitives`,
+  `World::countries`, `countries_on_map`, `country_name`, `country_adjective` and `localised`, the
+  events `game::PROVINCE_OWNER`, `SAVE`, `LOAD` and `PEACE`, `supports` on `Game`, `World` and
+  `Commands`, the [1.29 rows and events of `anvil::panel`](#windows) and `Modset::folder`.
+  `symbols.gen.rs` now exports the
+  [symbols fingerprint](../manifest/#the-dll-and-its-symbolstoml), so include it in one module of
+  the crate. One change can stop code from building: `commands::Explore` has the new variants
+  `Sea` and `Coast`, so a `match` over it needs them or a `_` arm. Write `anvil-sdk = "0.5"` in
+  `Cargo.toml`. A function the running service is too old to have answers `Unsupported`.
 - Host and service calls are safe Rust. What touches the game's memory by address stays
   `unsafe`: calling the rest of a hook's chain or a game function, reading game data,
   writing the registers in a mid hook, byte patches, pointer swaps and raw addresses.
@@ -803,6 +1073,24 @@ has its own 0.x versions; Anvil's compatibility promise covers it from 1.0.
 
 Within API 2, fields are only appended to `AnvilHost`, after the line "end of API 2.0".
 Check one added later with `ANVIL_HOST_HAS(host, field)` before calling it, or require the
-Anvil version that added it in the manifest's `anvil` range. Nothing has been added after
-that line yet (Anvil 1.18); the start-up benchmark is a service, not a host field. A breaking
-change increases `ANVIL_API_VERSION`.
+Anvil version that added it in the manifest's `anvil` range. Three have been added: `module`
+(Anvil 1.22), `hook_function_innermost` (1.28) and `unsubscribe` (1.29). The start-up benchmark
+and the mod set are services, not host fields. A breaking change increases `ANVIL_API_VERSION`.
+
+From Anvil 1.29 a service grows by one rule
+([ADR 0024](https://github.com/happy-dwarf-team/anvil/blob/main/docs/adr/0024-how-a-service-grows.md)).
+`anvil-game` follows it from 1.29; the other services take it up with their next new value.
+
+- **A function** goes at the end of its table. Check it with the header's `*_HAS` macro or
+  `anvil::Table::has` in C++ (see [Services](#services)); the Rust wrappers answer
+  `Unsupported` for a function the provider lacks.
+- **A value** of an existing function (a command type, a flag, an event) is a capability with a
+  number of its own, `ANVIL_<SERVICE>_CAN_<NAME>`. Ask the table's `supports` for it:
+  `ANVIL_<SERVICE>_SUPPORTS` in C, `anvil::Table::supports` in C++, `supports` on the Rust
+  wrappers. The answer is for this provider on this game build. A provider older than its
+  service's `supports` has none; its header says what such a provider has.
+- **A new service version** comes only with a change of documented behaviour, such as
+  `anvil-game.world` version 2, which answers in more places. It never announces a function or
+  a value, and every version a provider registered stays registered.
+- **A struct you size** grows at its end, and from `anvil-game` 1.29 its `size` comes back as
+  what was written.

@@ -60,7 +60,7 @@ To hide the badge, turn off **Show Anvil in the main menu** on the panel's **Plu
 
 ### Restarting the game
 
-From Anvil 1.23 the panel's **Status** tab has **Restart game**. It asks first, then the game
+From Anvil 1.23 the panel has **Restart game...**, at the top of its **Plugins** tab. It asks first, then the game
 closes and starts again through its own restart, the one **Back** on the country selection screen
 does without Hamweard: the same `eu4.exe`, the same launch options and the same mods, and the
 new start opens the main menu. Use it after a setting that applies at the next start, after you
@@ -95,7 +95,9 @@ To choose one of the nine yourself, use the setting **Language** (Anvil panel, *
 `anvil.log` and `anvil check` stay in English, as do a plugin's name and, before Anvil 1.20,
 its description and setting labels. From 1.20 a plugin can bring them in these languages
 ([translations](../plugins/manifest/#translations)); Anvil's own plugins and the Catalog page
-do. No native speaker has checked the translations yet. Corrections are welcome in
+do. From Anvil 1.29 the panel shows those texts in its own language, also when you chose one with
+its **Language** setting; before, they came in the language Anvil started in. No native speaker
+has checked the translations yet. Corrections are welcome in
 an [Anvil issue](https://github.com/happy-dwarf-team/anvil/issues/new/choose).
 
 ## A shorter error.log
@@ -242,9 +244,10 @@ and the badge is back with an amber dot. A plugin that needs one of them waits w
     plugins/anvil-inspector/     (from 1.21) the inspector for modders
     plugins/anvil-script-profiler/ (from 1.22) the script profiler for modders
     plugins/<plugin-id>/         plugin manifest and DLL
-    data/<plugin-id>/            files a plugin writes (caches, settings)
-    data/anvil/                  approved plugins from mods, kept benchmark reports
-    trust.toml                   your approvals of plugins from mods
+    data/<plugin-id>/            files a plugin writes (caches), and your settings for it
+    data/anvil/                  approved plugins from mods, kept benchmark reports; from 1.29
+                                 the start journal and backups of settings files
+    trust.toml                   your approvals of plugins from mods (from 1.29 also holds)
   anvil-legacy-backup/           EU4DLL or another version.dll the Manager replaced (from 1.16)
 ```
 
@@ -255,7 +258,10 @@ a game session starts, and plugins that depend on it are skipped without it.
 
 `anvil/anvil.toml` is optional. The Manager's **Plugins** page edits it for you.
 From Anvil 1.26 a file that does not parse, or a list of the wrong type, loads no plugin until it
-is fixed, and the log names the line: Anvil cannot tell then which plugins you turned off.
+is fixed, and the log names the line: Anvil cannot tell then which plugins you turned off. From
+1.29 a key Anvil does not know, or a value it does not understand, is a warning that names the
+nearest key (`did you mean 'disabled_plugins'?`): in the log, in the panel with the start's
+warnings, and in the Manager above its plugins.
 
 ```toml
 enabled = true                # false starts the game without plugins
@@ -263,8 +269,9 @@ disabled_plugins = ["bellows"]
 log_level = "info"            # "debug", "info", "warning" or "error"
 allow_ironman = ["tongs"]     # plugins you allow in ironman
 allow_multiplayer = []        # plugins you allow in multiplayer
-disabled_modules = []         # from 1.22: modules you turned off, as "<plugin>.<module>"
-enabled_modules = []          # from 1.22: modules that are off by default and you turned on
+disabled_modules = []         # from 1.22: modules kept off, as "<plugin>.<module>"
+enabled_modules = []          # from 1.22: modules that are off by default and kept on
+trusted_list = false          # from 1.29: Approve from the team's list
 ```
 
 `log_level` sets how much `anvil/anvil.log` records; `debug` helps when you report a problem.
@@ -278,7 +285,37 @@ the line opens its description, where it runs and its settings; the switch works
 module whose settings you changed opens at first. The panel's **Plugins** tab also shows what
 changes from the next start apart from what runs in this game.
 
-When a plugin update replaces an old setting with a module's switch, the first start of the new
-version sets the switch from the value you had saved. From Anvil 1.24 the Manager shows the module
-before that start as the start will set it, with a note that the next start first turns the old
-settings into module switches in `anvil.toml`.
+From Anvil 1.29 the Manager and the panel write a module's switch to the plugin's own file,
+`anvil/data/<plugin-id>/settings.toml`, not to `anvil.toml`. An entry of `disabled_modules` or
+`enabled_modules`, written by hand, by a script or by an earlier Anvil, still counts and wins over
+that file; when you switch that module in the Manager or the panel, the entry leaves `anvil.toml`.
+
+When a plugin update replaces an old setting with a module's switch, the value you had saved
+sets the switch. From Anvil 1.29 it counts where it is, as your own switch of that module in the
+plugin's file; before 1.29 the first start of the new version moved it to `anvil.toml`.
+
+### The first start of Anvil 1.29
+
+The first start of Anvil 1.29 that loads plugins writes each plugin's settings file once in a new
+format, marked `anvil-format = 2`, so that it can hold module switches. The values and switches
+in effect stay the same. Before it replaces a file, Anvil copies it, and `anvil.toml` when
+entries leave it, to `anvil/data/anvil/backup/<time>/`; the five newest backups are kept.
+`anvil.log` has one line per plugin, `settings.toml is now format 2: …`. Entries of the module
+lists stay in `anvil.toml`, except those Anvil 1.28 kept there as a copy of a
+[settings profile](../install-plugins/#settings). A file that does not parse or cannot be read is
+left as it is. Tried in the game on a test folder laid out as a 1.28 player's, in single player.
+
+Going back to Anvil 1.28 after that: 1.28 still reads the values, but not the module switches
+made in 1.29, so those modules follow `anvil.toml` and their defaults again, and a plugin with
+settings profiles is on its profile without your own choices. When 1.28 saves a plugin's
+settings, it writes the file without the 1.29 lines. To go back fully, install 1.28 and copy the
+files of the backup folder back. A 1.29 Manager beside an older Anvil shows the settings but does
+not change them until you update Anvil on its **Overview** page. The Manager's own **Go back to …**
+does not offer 1.28, which has no folder in `anvil/versions`; you may delete that folder then.
+
+The backup does not cover `anvil/trust.toml`, the file of your approvals of plugins from mods. Once
+the team's list has approved a plugin there (`by = "list"`) or held a harmful version (a
+`[[held]]` block), Anvil 1.28 cannot read the file and loads no plugin from a mod. Before you
+start 1.28, delete those lines and each whole `[[held]]` block from the file, or delete the file
+and approve the plugins again in the Manager. Read in the code of 1.28 and 1.29; not tried in
+the game.
