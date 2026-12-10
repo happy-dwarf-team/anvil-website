@@ -24,8 +24,8 @@ You need **EU4 1.37.5 for Windows (64-bit) from Steam**, or the **GOG build 1.37
 4. Click **Install Anvil**. It puts `version.dll`, an `anvil` folder and a copy of the Manager
    next to `eu4.exe`. From now on, start the Manager from the game folder: in Steam, right-click
    Europa Universalis IV → **Manage** → **Browse local files**; in GOG Galaxy, **Manage installation**
-   → **Show folder**. **Add to the Start menu** on the **Anvil** page saves you that walk. You can
-   delete the file you downloaded.
+   → **Show folder**. **Add to the Start menu** on the **Overview** page (until Anvil 1.28: **Anvil**)
+   saves you that walk. You can delete the file you downloaded.
 5. [Add plugins](../install-plugins/). The **Catalog** page installs them with a click.
 6. Start the game with **Play EU4**, or from Steam, GOG Galaxy or the Paradox launcher as usual.
 7. [Check that Anvil runs](#check-that-anvil-runs).
@@ -123,32 +123,35 @@ No badge? See [Troubleshooting](../troubleshooting/).
 ## Update Anvil
 
 From Anvil 1.29, Anvil updates itself if you let it. The first time, the Manager or the game asks
-**How should Anvil update?**: **Only tell me** or **Never check**. When the Anvil team pins a newer
-release, the Manager's **Overview** shows it with its notes and **Update to 1.29.0**, and the game
-shows a notice with **Update now**. Either one downloads that release, checks its size and SHA-256
-and installs it next to the version you run. A game that is running keeps the version it started
+**How should Anvil update?**: **Update automatically**, **Only tell me** or **Never check**. When the
+Anvil team pins a newer release, such as 1.30.0, the Manager's **Overview** shows it with its notes
+and **Update to 1.30.0**, and the game shows a notice with **Update now**. Either one downloads that
+release, checks its size and SHA-256 and installs it next to the version you run; with **Update
+automatically** that happens without a click. A game that is running keeps the version it started
 with, and the new one comes in at the next game start. Your plugins, their settings and
 `anvil/anvil.toml` stay. The setting is described in [A newer Anvil](../using-anvil/#a-newer-anvil).
 
 **The version before stays.** Anvil keeps the version you updated from in `anvil/versions`. If the
 new one stops twice before the main menu, the next start goes back to the old one by itself and
 says so ([If an update does not start](../troubleshooting/#if-an-update-does-not-start)). To go
-back yourself, close the game and click **Go back to 1.28.0...** in the **Installation** card on the
-Manager's **Overview**.
+back yourself, close the game and click **Go back to 1.29.0...** (the version you had) in the
+**Installation** card on the Manager's **Overview**.
 
-**From Anvil 1.28 or older**, download the newer `AnvilManager.exe`, run it and click **Install
-this Anvil**. It moves Anvil to the new layout and replaces the Manager in the game folder.
-Later updates come as described above.
+**From Anvil 1.28 or older**, download the newer `AnvilManager.exe`, run it and click **Update to
+1.29.0** on its **Overview**. It moves Anvil to the new layout and replaces the Manager in the game
+folder. Later updates come as described above. This first step keeps no version to go back to,
+because 1.28 has no version folder of its own: to return to 1.28, run the `AnvilManager.exe` of
+[that release](https://github.com/happy-dwarf-team/anvil/releases/tag/v1.28.0).
 
-**Repair** on the Manager's **Anvil** page puts back Anvil's own files if one is missing or
-changed.
+**Repair...** on the Manager's **Overview** (until 1.28: the **Anvil** page) puts back Anvil's own
+files if one is missing or changed.
 
 ## Uninstall
 
-With the Manager: on the **Anvil** page, click **Uninstall Anvil**. It removes `version.dll`,
+With the Manager: on the **Overview** page (until Anvil 1.28: **Anvil**), click **Uninstall...**: it removes `version.dll`,
 the standard plugins, `AnvilManager.exe` and its Start menu entry, and the game is vanilla at once. Your plugins,
 their settings, crash reports and logs stay, so installing again brings everything back. Tick
-**Also remove my plugins…** to remove the whole `anvil` folder too. If the Manager replaced
+**Remove my data too** to remove the whole `anvil` folder. If the Manager replaced
 EU4DLL or another `version.dll`, tick **Restore … from the backup** to put it back. Saves made
 with Mei may then show garbled text.
 

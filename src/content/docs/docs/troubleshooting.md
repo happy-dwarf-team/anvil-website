@@ -176,7 +176,7 @@ it was made with, or tell the authors of the mod that changed the group.
 From Anvil 1.29, a new version counts as installed only once a start reaches the main menu. If two
 starts in a row end before it (a crash, a hang or closing the game), the next start goes back to
 the version you had before. The new version stays on disk. The main menu then says that Anvil went
-back, with **Try 1.29.0 again** and the crash report, and the Manager's **Overview** shows the same.
+back, with **Try 1.30.0 again** and the crash report, and the Manager's **Overview** shows the same.
 That version is not offered again until a newer one is out. **Try again** starts it once more from
 the next start; if it stops twice again, Anvil goes back again.
 
@@ -184,7 +184,16 @@ The same two failed starts also make the next start a [safe mode](#crash-reports
 start. The notice about going back then comes one start later, with every plugin loaded.
 
 To go back yourself, for example when a new version starts but something else broke, close the
-game and click **Go back to 1.28.0...** in the **Installation** card on the Manager's **Overview**.
+game and click **Go back to 1.29.0...** (the version you had) in the **Installation** card on the
+Manager's **Overview**. The safe mode notice names that step too.
+
+Anvil cannot go back by itself in two cases:
+
+- **The first update to 1.29 from 1.28 or older** keeps no version to go back to. Run the
+  `AnvilManager.exe` of the [older release](https://github.com/happy-dwarf-team/anvil/releases) to
+  return to it.
+- **A game folder only an administrator can change.** The game and the Manager say so; the Manager's
+  **Go back to …** still works there, with administrator rights.
 
 ## Start once without plugins
 

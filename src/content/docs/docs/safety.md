@@ -26,17 +26,23 @@ antivirus objects.
 - **The Manager's catalog pins each file.** A plugin from the **Catalog** page is installed only
   if its SHA-256 equals the one in the list, and each release in the list had its size, hash
   and build attestation checked when it was added.
-- **Nothing happens on the network by itself.** Anvil never downloads a file by itself. The
-  Manager downloads a plugin only when you click. The Manager and the game look for a newer
-  Anvil only if you say yes when one of them asks. From Anvil 1.29 they read the release the
-  Anvil team pinned (`catalog/anvil.json` on GitHub) once per start. They download it only when
-  you click **Update now** or **Update to …**, from the team's mirror `dl.happydwarf.dev` or from
-  GitHub, and install it only if its size and SHA-256 match the pin. The **Automatic** choice will
-  install without a click once the Anvil team signs its releases; until then it works as **Tell
-  me**. Before 1.29 the check only showed a link. With the same yes, the Manager from Anvil 1.15
-  also reads the list of the team's plugins from GitHub when it starts, to show which installed
-  plugins have an update. GitHub sees your address and
-  the Manager's version, not which plugins you have.
+- **Nothing happens on the network unless you say so.** The Manager and the game look for a newer
+  Anvil only with your yes, when one of them asks. From Anvil 1.29 they then read the release the
+  Anvil team pinned (a file on GitHub) once per start. They download it when you click **Update
+  now** or **Update to …**, or without a click if you chose **Update automatically**; it comes from
+  the team's mirror `dl.happydwarf.dev` or from GitHub, and it is installed only if its size and
+  SHA-256 match the pin. Before 1.29 the check only showed a link. A plugin is downloaded only when
+  you click.
+- **The team's signature.** From Anvil 1.29, Anvil and the Manager carry the Anvil team's public
+  signing keys and read the pin, the catalog and the team's list only when the team's signature on
+  them verifies. The private keys are not on GitHub, so someone who could change the files there
+  still could not sign them.
+- **What the checks send.** With the same yes, the Manager from Anvil 1.15 also reads the list of
+  the team's plugins from GitHub when it starts, to show which installed plugins have an update;
+  from 1.29 the game reads it too, and the Manager reads the team's list, to warn about withdrawn
+  versions. With **Approve from the team's list** on (1.29), the Manager and the game read the
+  team's list from GitHub each time they start. GitHub sees your address, when you start and the
+  program's version, not which plugins or mods you have.
   A [benchmark report](../benchmark-privacy/) leaves your computer only when you click **Send**
   after seeing it.
 
