@@ -28,8 +28,7 @@ game ran without loading Anvil; both lead to
 what you click. It asks once whether it may check GitHub for new releases when the Manager or
 the game starts. If you say yes, it shows a link to a newer Anvil, and from Anvil 1.15 it also
 reads the list of the team's plugins and marks the ones with an update; it downloads none of
-them by itself. From 1.29 it reads [the team's list](../plugins-from-mods/#the-teams-list) with
-it, to warn about withdrawn versions.
+them by itself.
 
 ## A newer Anvil
 
@@ -61,7 +60,7 @@ To hide the badge, turn off **Show Anvil in the main menu** on the panel's **Plu
 
 ### Restarting the game
 
-From Anvil 1.23 the panel's **Status** tab has **Restart game**. It asks first, then the game
+From Anvil 1.23 the panel has **Restart game...**, at the top of its **Plugins** tab. It asks first, then the game
 closes and starts again through its own restart, the one **Back** on the country selection screen
 does without Hamweard: the same `eu4.exe`, the same launch options and the same mods, and the
 new start opens the main menu. Use it after a setting that applies at the next start, after you
@@ -236,7 +235,6 @@ and the badge is back with an amber dot. A plugin that needs one of them waits w
   anvil/
     anvil.toml                   optional settings
     anvil.log                    log of the last start
-    anvil-crash.exe              (from 1.29) writes the minidump of a crash
     crashes/                     crash reports of the last 10 crashes
     plugins/anvil-game/          standard plugins that ship with Anvil
     plugins/anvil-overlay/
@@ -312,7 +310,8 @@ made in 1.29, so those modules follow `anvil.toml` and their defaults again, and
 settings profiles is on its profile without your own choices. When 1.28 saves a plugin's
 settings, it writes the file without the 1.29 lines. To go back fully, install 1.28 and copy the
 files of the backup folder back. A 1.29 Manager beside an older Anvil shows the settings but does
-not change them until you update Anvil on its **Anvil** page.
+not change them until you update Anvil on its **Overview** page. The Manager's own **Go back to …**
+does not offer 1.28, which has no folder in `anvil/versions`; you may delete that folder then.
 
 The backup does not cover `anvil/trust.toml`, the file of your approvals of plugins from mods. Once
 the team's list has approved a plugin there (`by = "list"`) or held a harmful version (a

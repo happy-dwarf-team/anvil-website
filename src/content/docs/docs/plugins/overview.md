@@ -159,7 +159,7 @@ is suspended; see the [Host API](../api/#events).
 
 When the game crashes, Anvil writes a report to `anvil/crashes/` (`.json`, `.txt` and a
 small minidump; the last 10 are kept). From Anvil 1.29 the minidump comes from a helper
-process, `anvil/anvil-crash.exe`, which reads the game from outside, so a crash that holds the
+process, `anvil-crash.exe` in `anvil/versions/<version>/`, which reads the game from outside, so a crash that holds the
 game's heap still gets one. The report attributes the crash at one of four levels: in a
 plugin's code, in a plugin's change, a plugin on the stack, or no plugin involved. It never
 says a plugin caused it. From 1.29 a plugin that only a scan of the stack found, which may be

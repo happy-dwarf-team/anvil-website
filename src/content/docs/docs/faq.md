@@ -71,8 +71,8 @@ skipped until they are updated, and the game starts as usual
 ### GOG
 
 Anvil runs on the GOG builds that [Does it work on GOG?](#does-it-work-on-gog) lists. On another
-GOG build the game starts, but plugins that use game addresses are skipped and Anvil tells you to
-update ([On GOG](../install/#on-gog)).
+GOG build the game starts, but plugins that use game addresses are skipped and Anvil tells you
+what to do ([On GOG](../install/#on-gog)).
 
 ### Linux and Steam Deck
 
@@ -86,7 +86,7 @@ know comes from a team member's tests on desktop Linux (a Wayland session, Steam
 - Bellows, Hamweard and Tongs work. Plugins from the Steam Workshop, approved in the panel, work
   too. Two copies of the game played one multiplayer game together in one Proton prefix.
 - EU4's display modes **Windowed (Fullscreen)**, **Windowed** and **Fullscreen** all worked.
-- `AnvilManager.exe` finds the running game, but its **Start the game** does not start it: a
+- `AnvilManager.exe` finds the running game, but its **Play EU4** does not start it: a
   console window flashes and closes. Start the game from Steam.
 - Not tried yet: the Steam Deck, Valve's own Proton builds, and Chinese, Japanese or Korean text.
 

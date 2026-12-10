@@ -51,7 +51,7 @@ Either way the plugin loads at the next start.
 
 ## Revoke an approval
 
-On the panel's **Plugins** tab or the Manager's **Plugins** page, select the plugin and click **Revoke the approval**. From the next
+On the panel's **Plugins** tab or the Manager's **Plugins** page, select the plugin and click **Revoke approval...**. From the next
 start the plugin no longer loads, and Anvil removes its copy. Disabling the mod in the launcher
 also stops its plugins, but keeps the approval for when you enable the mod again.
 
@@ -80,7 +80,8 @@ asks first. With it on:
   approve it by hand.
 - Its approval is like yours: it decides only whether the plugin loads. A plugin that changes the
   game still stays out of ironman and multiplayer until you allow it there.
-- When GitHub cannot be reached it approves nothing, and the **Plugins** page says so.
+- When GitHub cannot be reached, or the list lacks the Anvil team's signature, it approves nothing,
+  and the **Plugins** page says so.
 - Turning it off keeps the approvals it made; revoke them one by one if you want.
 
 A plugin the list approved has a shield in the list, and its entry says **Approved by the team's
@@ -114,8 +115,8 @@ harmful · not loaded**. To load it anyway, click **Load it anyway…** in the M
 know it's harmful and want to load it anyway"; **Stop loading it** takes that back. The panel in
 the game offers neither, as a plugin in the game could press it. If the team takes its mark back,
 the plugin loads again with its approval as it was. A hold does not undo what the plugin did while
-it ran. In 1.29 only the copy of the list that came with your Anvil holds a plugin: a version
-marked later gets the warnings, and the hold with a later Anvil.
+it ran. The hold comes from the copy of the list that came with your Anvil, or from a newer one read
+from GitHub with the Anvil team's signature.
 
 Tried in the game with a hold written by hand for a test plugin (single player). Withdrawals and
 holds that come from the list itself were tried only in tests.

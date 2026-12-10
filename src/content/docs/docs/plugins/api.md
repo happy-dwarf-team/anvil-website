@@ -205,7 +205,7 @@ another game build may leave one out. An `anvil-game` before 1.29 has no `suppor
 answers 0; `anvil_game.h` says which events such a provider publishes, and the Rust
 `Game::supports` answers that way for it.
 
-The four events of 1.29 only tell what the game did, after it did it, so a plugin that listens
+The events `province_owner`, `save`, `load` and `peace` only tell what the game did, after it did it, so a plugin that listens
 to them needs no `affects_gameplay = true` and hears them in ironman and multiplayer too. Each
 machine of a multiplayer game tells its own saves and loads (every machine makes its autosave, a
 joining client loads the host's save); the owner changes and the peaces come from the shared

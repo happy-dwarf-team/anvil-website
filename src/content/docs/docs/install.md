@@ -75,7 +75,7 @@ Anvil and the plugins on the **Catalog** page run on both GOG builds of 1.37.5, 
 1. Check the build: GOG Galaxy can keep 1.37.5.0 or update to 1.37.5.2, and the Paradox launcher
    shows `v1.37.5.0` on both. The `game build:` line in `anvil/anvil.log` names the real one. On
    another GOG build the game starts, but plugins that use game addresses are skipped, and Anvil
-   tells you to update in GOG Galaxy.
+   tells you what to do in GOG Galaxy.
 2. Follow [Install with Anvil Manager](#install-with-anvil-manager). If the Manager asks for
    the folder, GOG Galaxy shows it under **Manage installation** → **Show folder**.
 3. Get plugins from the **Catalog** page. The Steam Workshop does not reach a GOG game. For
@@ -111,7 +111,7 @@ there: see [Linux and Steam Deck](../faq/#linux-and-steam-deck).
    approve them in the Anvil panel, or [by hand](../install-plugins/#by-hand). Both work there.
    Bellows, Hamweard and Tongs worked in the team member's tests.
 
-Start the game from Steam: the Manager's **Start the game** does not start it under Proton.
+Start the game from Steam: the Manager's **Play EU4** does not start it under Proton.
 
 ## Check that Anvil runs
 

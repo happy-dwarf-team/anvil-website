@@ -10,10 +10,11 @@ antivirus objects.
 ## What runs on your computer
 
 - **Anvil** is a `version.dll` next to `eu4.exe`. Windows loads it with the game; it forwards
-  every call to the system `version.dll` and loads plugins. `eu4.exe` and the game files are
+  every call to the system `version.dll` and loads plugins. From Anvil 1.29 that file is a small
+  loader, which starts the Anvil version in `anvil/versions/`. `eu4.exe` and the game files are
   never changed, and [uninstalling](../install/#uninstall) puts the game back at once.
-- **Anvil's crash helper** (from Anvil 1.29) is `anvil/anvil-crash.exe`, a small program without a
-  window. Anvil starts it with the game, and it ends with the game. It waits for a crash to write
+- **Anvil's crash helper** (from Anvil 1.29) is `anvil-crash.exe` in `anvil/versions/<version>/`, a
+  small program without a window. Anvil starts it with the game, and it ends with the game. It waits for a crash to write
   the [crash report's](../troubleshooting/#crash-reports-and-safe-mode) minidump from outside the
   game, and notes how the start ended. It comes in the same zip and package as `version.dll`.
 - **A plugin** is native code that runs inside the game with the same rights as the game,
@@ -57,10 +58,8 @@ antivirus objects.
   Manager downloads a plugin only when you click. The Manager and the game check GitHub for a
   newer Anvil only if you say yes when one of them asks, and then only show a link. With the
   same yes, the Manager from Anvil 1.15 also reads the list of the team's plugins from GitHub
-  when it starts, to show which installed plugins have an update, and from 1.29 the team's list,
-  to warn about withdrawn versions. With **Approve from the team's list** on (1.29), the Manager
-  and the game read the team's list from GitHub each time they start. GitHub sees your address,
-  when you start and the program's version, not which plugins or mods you have.
+  when it starts, to show which installed plugins have an update. GitHub sees your address and
+  the Manager's version, not which plugins you have.
   A [benchmark report](../benchmark-privacy/) leaves your computer only when you click **Send**
   after seeing it.
 

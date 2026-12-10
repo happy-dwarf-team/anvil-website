@@ -569,14 +569,15 @@ anvil check --game <game folder> [--format text|json|github] [--user-dir <folder
     written with a warning to make Git ignore it.
   - When `symbols.toml` does not declare the exe's build, or the build is unknown, nothing
     is written and the summary says why. `symbols.lock` is written as before.
-- **With `--game`:** checks every plugin in the game's `anvil/plugins/` and resolves them as
-  the loader would: what loads in which order, what is skipped and why, and warnings for
+- **With `--game`:** checks every plugin in the game's `anvil/plugins/`, and from Anvil 1.29
+  Anvil's own in `anvil/versions/<version>/plugins/`, and resolves them as the loader would: what loads in which order, what is skipped and why, and warnings for
   plugins whose code symbols overlap. From Anvil 1.24 it also shows the next start's plan:
   whether that start is in safe mode, and what it writes before any plugin loads (approved
   copies to make or remove, retired settings to move into `anvil.toml`). The JSON report has
   them in `next_start` (`safe_mode`, `unfinished_starts`, and `writes` with `remove`, `copies`
   and `retired`). From Anvil 1.26 the plugins' `anvil` ranges are checked against the Anvil
-  installed in that folder (the version of its `version.dll`), as its loader checks them, not
+  installed in that folder (the version of its `version.dll`; from 1.29 the one
+  `anvil/versions/current.toml` names), as its loader checks them, not
   against the CLI's own version; without an Anvil there it uses its own and says so.
   `--host-version` sets the version to check against. An `anvil.toml` that does not parse,
   or a list of the wrong type, is a problem, since the loader then loads no plugin. From Anvil

@@ -35,8 +35,8 @@ The **Catalog** page of `AnvilManager.exe` lists the team's plugins:
 When a newer release is listed than the one you have, the button says **Update**. The list comes
 with the Manager; **Get the current list** fetches the newest one from GitHub. From Anvil 1.15, if
 you agreed that Anvil checks GitHub for new releases, the Manager also reads the list when it
-starts: the page's name then shows how many of your plugins have an update, as in
-**Catalog (1)**, and the **Plugins** page names the new version. A plugin is still downloaded only
+starts: a number beside **Catalog** then shows how many of your plugins have an update, and the
+**Plugins** page names the new version. A plugin is still downloaded only
 when you click.
 
 ## From the Steam Workshop
@@ -118,7 +118,7 @@ plugin itself. Edit it only while the game is closed. The first start of 1.29 wr
 format, with a backup: see [The first start of Anvil 1.29](../using-anvil/#the-first-start-of-anvil-129).
 
 From Anvil 1.29 a settings file that cannot be read or does not parse is never saved over: the
-plugin runs with its profile's values or its defaults, with a warning, and a change in the panel
+plugin runs with its profile's values or its defaults, and what `anvil.toml` sets, with a warning, and a change in the panel
 is not saved. Names the plugin does not know stay in the file. The Manager does not save over a file that the
 game, another Manager or an editor saved after it read it: it shows the saved values, and you
 make the change again.
@@ -144,8 +144,10 @@ effect, as your own choices on Automatic.
 
 ## Update a plugin
 
-- **From the Catalog page:** click **Update**. Without the release check, click **Get the current
-  list** first; otherwise the Manager compares your plugins with the list it came with.
+- **From the Catalog page:** click **Update**. If Anvil does not check for updates, click **Get the
+  current list** first; otherwise the Manager compares your plugins with the list it came with.
+- **In the game** (from Anvil 1.29): when a plugin from the catalog has a new version, a notice in
+  the main menu offers **Update at the next start**, if Anvil may check for updates.
 - **From the Workshop:** the mod updates by itself. Approve the new version in the panel or the
   Manager, or let the team's list approve it (Anvil 1.29).
 - **From a zip:** install the new zip with the Manager. It replaces the old version.
