@@ -13,38 +13,59 @@ in a narrow window the sidebar folds to icons.
 
 | Page | What it does |
 | --- | --- |
-| **Anvil** | Installs, updates, repairs and uninstalls Anvil. |
+| **Overview** (until Anvil 1.28: **Anvil**) | Installs, updates, repairs and uninstalls Anvil. From 1.29 it also sets how Anvil updates, and goes back to the version before. |
 | **Catalog** | Installs and updates the team's plugins with a click. |
 | **Plugins** | Shows which plugins will load, in which order, and why one is skipped. Turns them on and off, allows the ones that offer it in ironman or multiplayer, removes them, and installs a zip. It also edits each plugin's and module's settings, and approves plugins that come with a mod, such as a Steam Workshop item (section **From mods**). |
 | **Benchmark** | Measures how much faster a plugin makes the game start; see [Start-up benchmark](../benchmark/). |
 | **Crashes** | Shows crash reports. |
 | **Log** | Shows `anvil.log`, and copies a [problem report](../troubleshooting/#reporting-a-problem) for an issue. |
-| **About** | Shows the versions, and lets you turn the check for a newer Anvil on or off (for the Manager and the game). |
+| **About** | Shows the versions. Until Anvil 1.28 it also turned the check for a newer Anvil on or off. |
 
 While the game runs, the Manager only shows the state and changes nothing. From Anvil 1.14 it
 also says when the game runs from another folder than the one Anvil is installed in, and when a
 game ran without loading Anvil; both lead to
 [If Anvil does not run at all](../troubleshooting/#if-anvil-does-not-run-at-all). It downloads only
-what you click. It asks once whether it may check GitHub for new releases when the Manager or
-the game starts. If you say yes, it shows a link to a newer Anvil, and from Anvil 1.15 it also
-reads the list of the team's plugins and marks the ones with an update; it downloads none of
-them by itself.
+what you click, apart from Anvil's own updates when you chose **Update automatically** (from Anvil
+1.29). It asks once how Anvil should update ([A newer Anvil](#a-newer-anvil)); before 1.29 it asked
+whether it may check GitHub for new releases. With any answer that checks, from Anvil 1.15 it also
+reads the list of the team's plugins and marks the ones with an update; it downloads none of them by
+itself. From 1.29 it reads the team's list of plugin versions with it, to warn about withdrawn
+versions.
 
 ## A newer Anvil
 
-If you agree, the game tells you when a newer Anvil is out. When the game reaches its main menu,
-the panel asks GitHub once for Anvil's latest release, in the background. If it is newer than
-your Anvil, a notice in the top right corner names it, with **Open its page** and **Copy link**.
-To update, download `AnvilManager.exe` from that page and run it. Nothing is downloaded by the
-game.
+From Anvil 1.29, the game and the Manager can update Anvil, and one choice counts for both. Set it
+with **Updates** on the panel's **Plugins** tab (plugin `anvil-overlay`), or in the **Installation**
+card on the Manager's **Overview**.
 
-- **Your answer.** If you already answered the Manager's question, the game follows it.
-  Otherwise the main menu asks once: **Yes, check for releases** or **No**. One answer counts for
-  the Manager and the game.
-- **Turning it off.** Set **Check for new Anvil releases** on the panel's **Plugins** tab
-  (plugin `anvil-overlay`) to **Off**. **On** checks without asking; **Ask** follows the Manager.
-- **How often.** The notice comes back at each start until you close it with **x** or open the
-  release page. After that it stays away until the next release.
+- **Ask** (the default) follows the Manager's choice. If the Manager has none, the main menu asks
+  once, **How should Anvil update?**: **Update automatically**, **Only tell me** or **Never check**.
+- **Tell me** checks once per start, in the background, when the game reaches its main menu. If
+  the Anvil team pinned a newer release, a notice in the top right corner names it with a few lines
+  of its notes, plus **Update now**, **Not now** and **Update automatically from now on**. **Update
+  now** downloads the release with a bar and **Cancel**, checks it and installs it next to your
+  version. "Anvil 1.30.0 is ready" means it starts with the next game start; the game you are
+  playing keeps the version it loaded.
+- **Automatic** checks the same way and installs a newer release without a click, for the next game
+  start. It takes only a release the Anvil team signed, whose signature your Anvil checks itself.
+  It updates Anvil and the plugins that come with it, never the plugins you installed.
+- **Off** checks for no updates.
+
+The first start after an update tells you once what's new.
+
+**Your plugins.** With **Tell me** and **Automatic**, the same check also tells you in the game when
+a plugin from the Manager's catalog has a new version. **Update at the next start** downloads it and
+checks it, and it is in place the next time you start EU4; this game keeps the version it loaded.
+**Not now** hides it until the next start. No plugin updates without that click.
+
+**A version that isn't offered again.** The game and the Manager stop offering two versions until a
+newer one is out: one you turned down with the Manager's **Not now** or **Go back**, and one Anvil
+[went back from](../troubleshooting/#if-an-update-does-not-start). The Manager's **Check now**
+offers them anyway. If the Anvil team withdraws a release you have not started yet, Anvil drops it
+and keeps the version you run.
+
+From 1.14 to 1.28, the game only told you about a newer release, with a link to its page, and you
+ran the newer Manager yourself.
 
 ## The Anvil panel
 
@@ -228,13 +249,16 @@ and the badge is back with an amber dot. A plugin that needs one of them waits w
 ```
 <game folder>/
   eu4.exe
-  version.dll                    Anvil
+  version.dll                    Anvil (from 1.29 its loader, which picks the version)
   AnvilManager.exe               installer and plugin manager
   anvil/
     anvil.toml                   optional settings
     anvil.log                    log of the last start
     crashes/                     crash reports of the last 10 crashes
-    plugins/anvil-game/          standard plugins that ship with Anvil
+    versions/current.toml        (from 1.29) which Anvil version starts, and the one kept to go back to
+    versions/<version>/          (from 1.29) Anvil itself, with its standard plugins in plugins/,
+                                 among them anvil-update, which updates Anvil from the game
+    plugins/anvil-game/          standard plugins that ship with Anvil (until 1.28; from 1.29 in versions/<version>/plugins/)
     plugins/anvil-overlay/
     plugins/anvil-log-throttle/
     plugins/anvil-map/           (from 1.16) map modes of other plugins
@@ -247,6 +271,11 @@ and the badge is back with an amber dot. A plugin that needs one of them waits w
     trust.toml                   your approvals of plugins from mods
   anvil-legacy-backup/           EU4DLL or another version.dll the Manager replaced (from 1.16)
 ```
+
+From 1.29, `anvil/versions` holds the version that starts and the one before it, to go back to.
+It also keeps a version that waits for the next start, and, after Anvil
+[went back](../troubleshooting/#if-an-update-does-not-start), the version it went back from, so
+**Try again** can start it. Other versions are removed once a start has reached the main menu.
 
 Keep `anvil-game` installed and enabled. It tells other plugins when the game is ready and when
 a game session starts, and plugins that depend on it are skipped without it.
