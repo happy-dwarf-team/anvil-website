@@ -33,6 +33,8 @@ together with Anvil. Mei does the same job as an Anvil plugin.
   `奥斯曼1444_11_11.eu4`, instead of Latin letters (`aaa1444_11_11.eu4`).
 - **Dates and battle titles** follow the translation's word order: the top bar shows `1719年3月17日`
   instead of `17 3月 1719`, and a battle is `Medine战役` instead of `战役 Medine`.
+- **Family names first.** East Asian, Manchu and Hungarian rulers, heirs, advisors and generals
+  show their family name first: `朱祁镇` instead of `祁镇 朱`, `爱新觉罗 玄烨` for the Manchu.
 - **Steam status.** The Rich Presence text that Steam friends see reaches Steam in UTF-8, so a
   Chinese country name reads as it should (Steam only).
 
@@ -51,7 +53,7 @@ There is no Japanese translation for 1.37 on the Workshop. Mei's Japanese test t
 
 ## Install
 
-Mei needs [Anvil](../../docs/install/) 1.10 or newer; take the latest. Anvil Manager 1.16 or
+Mei needs [Anvil](../../docs/install/) 1.22 or newer; take the latest. Anvil Manager 1.16 or
 newer replaces EU4DLL for you ([below](#if-eu4dll-or-eu4-unicode-patch-is-installed)).
 
 1. [Install Anvil](../../docs/install/) with Anvil Manager.
@@ -99,11 +101,17 @@ Mei in the [Anvil panel](../../docs/using-anvil/#the-anvil-panel) (`Ctrl+Shift+F
 | `utf8_input` | on | Lets finished Chinese, Japanese and Korean text reach text fields |
 | `utf8_save_names` | on | Saves keep the country's name and the name you type instead of Latin letters. Needs `utf8_localization` |
 | `cjk_dates` | on | Dates and the titles of battles, sieges and occupations in the translation's word order. Needs `utf8_localization` |
+| `name_order` | on | East Asian, Manchu and Hungarian rulers, heirs and consorts show their family name first. A family name a mod marks with `¿` comes first in any language, without the mark |
 | `search` | on | Chinese and pinyin search |
 | `typo_tolerance` | on | Full pinyin of 5 or more letters still matches with one letter wrong, missing or added, or two neighbours swapped |
 | `fuzzy_pinyin` | off | zh/z, ch/c, sh/s, n/l, en/eng and in/ing match each other |
 
 A `pinyin.txt` file in Mei's plugin folder adds readings to the search.
+
+The module **Family names first for new people** (`mei.generated_names`, on, with `name_order`) puts the
+family name first for new advisors, generals, mercenary leaders and rulers without a dynasty too. The
+game keeps these names in saves, so Anvil pauses the module in ironman and multiplayer unless you allow
+it ([multiplayer and ironman](../../docs/multiplayer-ironman/)).
 
 With Anvil 1.20 or newer, the Anvil panel and Anvil Manager show these settings in your language:
 French, German, Spanish, Simplified and Traditional Chinese, Japanese, Korean or Polish. Native
@@ -120,7 +128,8 @@ speakers have not checked these translations yet.
 - **Mei changes no game files**, so the game's checksum stays the same.
 - **Multiplayer was not tested.** Every player needs Mei, or the others see the names garbled. It
   was not checked whether names can reach the game's checks for out-of-sync games.
-- **Ironman:** Mei stays on (it does not change gameplay). In the tests, two games with the same
+- **Ironman:** Mei stays on (it does not change gameplay), apart from the module **Family names first
+  for new people**, which waits for your opt-in. In the tests, two games with the same
   seed, with and without `utf8_scripts`, differed only in the text of names.
 
 ### Text and fonts
