@@ -46,17 +46,36 @@ game.
 - **How often.** The notice comes back at each start until you close it with **x** or open the
   release page. After that it stays away until the next release.
 
+## What's new after an update
+
+From Anvil 1.29, the first start after an update tells you what changed. A notice in the top right
+corner, **What's new in Anvil 1.29.0**, lists the first lines of the release for players, then
+each of your plugins that changed with its old and new version. **All changes** opens the panel's
+**What's new** tab with every line.
+
+- **Once per version.** Close the notice with **x** or `Esc`, or let it close by itself after the
+  notification time; it does not come back for that version. Updates of plugins alone show as
+  "2 plugins were updated".
+- **Offline.** The lines come with Anvil and with each plugin that ships them, so nothing is
+  downloaded.
+- **Reading them again.** The panel's **What's new** tab keeps Anvil's last releases and the lines
+  of your plugins' versions.
+- **No notice** on a new install, after going back to an older version, or with notifications
+  turned off on the panel's **Plugins** tab (plugin `anvil-overlay`). The tab still has the lines.
+
 ## The Anvil panel
 
-Press `Ctrl+Shift+F12`, also during a game, or click the Anvil badge in the main menu. The panel
-shows the plugins' status, their settings, approvals of plugins from mods, the crash report and
-the log.
+Press `Ctrl+Shift+F12`, also during a game, or click the Anvil badge in the main menu. From Anvil
+1.29 the badge also shows in the game's menu during a campaign (the one `Esc` opens), at the same
+place. The panel shows the plugins' status, their settings, approvals of plugins from mods, what's
+new, the crash report and the log.
 
 The panel and the badge draw on the game's Direct3D 9 renderer. With OpenGL there is neither;
 Anvil Manager shows the same information outside the game.
 
-To hide the badge, turn off **Show Anvil in the main menu** on the panel's **Plugins** tab
-(plugin `anvil-overlay`). The badge is only in the main menu, never in a game.
+To hide the badge, turn off **Show Anvil in the game's menus** (up to Anvil 1.28: **Show Anvil in
+the main menu**) on the panel's **Plugins** tab (plugin `anvil-overlay`). Up to Anvil 1.28 the
+badge is only in the main menu, never in a game.
 
 ### Restarting the game
 
