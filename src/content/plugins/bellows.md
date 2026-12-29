@@ -29,8 +29,9 @@ has the conditions, and you can [measure your own](#measure-your-own).
   the year 1720 instead of 27.
 - **Faster loading.** "Continue" of a 64.5 MB text save took about 9 seconds instead of 11.
 - **Slightly faster autosaves** when saves are compressed.
-- **The same game.** Each module gives the game's own answers and compares a sample of them with
-  the game's code. After a difference it goes back to the game's code.
+- **The same game.** Each module is written to give the game's own answers. Most also compare a
+  sample of them with the game's code while you play, and after a difference go back to the
+  game's code. A few were compared only in tests ([which](https://github.com/happy-dwarf-team/bellows/blob/main/docs/design.md#4-correctness-safeguards-d)).
 
 ## Install
 
@@ -180,9 +181,9 @@ are under [Tested and measured](#tested-and-measured).
 | **Online service pacing** (`pops_pacing`) | on | At speed 5 in single player, runs the game's Paradox online-service callbacks every 500 ms instead of twice a frame. Lab: about 1 s less waiting per game year |
 | **Full speed while minimized** (`never_throttle`) | profiles | While a single-player game runs at speed 5 minimized, skips the game's 100 ms wait per frame. A minimized year takes 40–60% less time and uses more processor (about 1.15 cores instead of 0.5–0.7). A visible window does not change |
 | **Modifier merge index** (`modifier_merge`) | on | Adds large modifier lists (a country's modifiers to each of its units) through an index instead of a scan. Lab: the year 1720 in 19.45 s instead of 20.64 s |
-| **Port table** (`port_table`) | on | Builds a country's nearest-port table from one list of its ports. The table and distances are the game's |
+| **Port table** (`port_table`) | on | Builds a country's nearest-port table from one list of its ports, and finds which trade nodes lie downstream of another without walking a node twice. The table, distances and answers are the game's |
 | **Province modifier view** (`province_modifier_view`) | on | Reads one value from a province's modifiers in place instead of copying the whole list |
-| **AI army search memo** (`army_search_memo`) | on | In the AI's daily search for each army, works out once whether it ignores forts' zones of control and what its speed modifier is |
+| **AI army search memo** (`army_search_memo`) | on | In the AI's daily search for each army, works out once whether it ignores forts' zones of control and what its speed modifier is. Also estimates travel times and rates naval bases with less arithmetic. The answers are the game's |
 | **AI conquest list scan** (`conquer_scan`) | profiles | Builds the AI's daily list of provinces worth conquering from the land provinces only, on one thread or the game's worker pool. The list is the game's. Lab, by the module's own clocks: about 1 s less a game year on Anbennar |
 | **Diplomacy change scan** (`diplo_scan`) | profiles | Skips a country's daily check of its relations for changes when nothing in its diplomacy changed. Lab, by the module's own clocks: about 0.9 s less a game year on Anbennar, 0.1 s on the base game |
 | **Monthly relation updates** (`relation_month`), 3.0 | profiles | Leaves out a monthly relation update (truce, spy network, timed opinions, reparations) only when the game's own tests show it would change nothing. Lab: the 1st of each month about 3% faster on Anbennar |
@@ -200,7 +201,7 @@ are under [Tested and measured](#tested-and-measured).
 | **Country flag search** (`country_flag_scan`), 3.0 | profiles | Tests a country's flags eight at a time once it holds eight or more. The answer is the game's. Matters on late saves of big mods, where countries hold dozens of flags |
 | **Parallel loop pool** (`parfor_pool`), 3.0 | profiles | Runs the daily tick's parallel loops on Bellows' own thread pool, in bigger pieces and without an allocation per loop. Same results. Lab: the work outside the AI over 60 days 10% faster on Ante Bellum 1597 and 5% on a base-game save of 1470; a year of Anbennar 13.5% more days a second |
 | **Government name shortcut** (`govname_select`), 3.0 | M&T 3.0 | When a country's government name is picked, skips the names whose simple tests fail, testing each test once, instead of every name's triggers in turn. Same answers. Lab, Meiou and Taxes: the 2nd of each month, when the names are picked, about 8% faster |
-| **Trigger switch cache** (`trigger_switch_cache`), 3.0 | M&T 3.0 | A `trigger_switch` effect picks its case from triggers read once per session instead of reading every case on every run. Lab, Meiou and Taxes: about two thirds less time in those effects |
+| **Trigger switch cache** (`trigger_switch_cache`), 3.0 | M&T 3.0 | A `trigger_switch` effect picks its case from triggers read once per session instead of reading every case on every run. The answer could differ only for a case whose reading depends on data that changes during the session. Lab, Meiou and Taxes: about two thirds less time in those effects |
 | **Modifier reset in place** (`modifier_reset_in_place`), 3.0 | profiles | Empties a country's modifier list in place instead of freeing and rebuilding it. Same answers |
 | **Fleets in reach** (`fleet_reach`), 3.0 | profiles | Builds each province's daily list of fleets in reach from one copy of the fleets. Same lists |
 | **Favor update scan** (`favors_scan`), 3.0 | Default | The monthly favor update walks a list of the live countries taken once per month. Same values |
@@ -222,7 +223,7 @@ are under [Tested and measured](#tested-and-measured).
 
 | Module | Default | What it does |
 | --- | --- | --- |
-| **Save compression** (`save_compress`) | on | For compressed saves, computes the checksum eight bytes at a time. The file is the game's, byte for byte. Lab: an autosave in 0.831 s instead of 0.873 s |
+| **Save compression** (`save_compress`) | on | For compressed saves, computes the checksum eight bytes at a time. The file is the game's, byte for byte, except with `save_compress_threads`, which both profiles turn on. Lab: an autosave in 0.831 s instead of 0.873 s |
 | **Script variable save** (`variable_write`), 3.0 | profiles | Writes a save's `variables={ ... }` blocks in one write per block. The file is the game's, byte for byte. Matters for Meiou and Taxes, whose saves hold millions of variables |
 | **Skip transfer compression** (`transfer_skip`) | on | In single player, "Continue" of a text save no longer compresses the whole file for a multiplayer transfer nobody receives. Hosted multiplayer keeps the copy. Lab: 8.95 s instead of 10.91 s for a 64.5 MB save |
 | **Save checksum** (`save_checksum`), 3.0 | profiles | Computes a save's checksum on several threads when saving and loading. Same value |
