@@ -5,8 +5,9 @@ description: Add a map mode to EU4 from a text file in your mod, with no plugin 
 
 From Anvil 1.26 a mod can add a map mode with no plugin and no code: a text file in
 `<mod>/anvil/map_modes/`, in the game's script syntax. Each block in it is a mode with a button on
-the minimap's list. Its rules read a province or its owner, and the first rule a province passes
-gives its colour, its line in the province's tooltip and its entry in a legend beside the map.
+the minimap's list. Its rules read a province or its owner, and from Anvil 1.29 a rule can also
+ask the game one of its own triggers. The first rule a province passes gives its colour, its line
+in the province's tooltip and its entry in a legend beside the map.
 
 The player needs Anvil 1.26 or newer; without Anvil the folder does nothing, since the game does
 not read `anvil/`. The files leave the game's checksum alone, and the folder is not a plugin, so it
@@ -75,6 +76,7 @@ entry) and exactly one test:
 | `city = yes` or `no` | that is a city, or still a colony |
 | `coastal = yes` or `no` | land the game counts as coastal, or other land, owned or not; the sea, lakes and wasteland pass neither |
 | `state = yes` or `no` | from Anvil 1.27: that is in one of its owner's states, or is a territory |
+| `trigger = { ... }` | from Anvil 1.29: for which the game's own triggers in the block are true, with ROOT the player's country; see [A game trigger](#a-game-trigger) |
 
 Write a key as the game's files write it, which can differ from the name the game shows: in 1719
 Moskva's culture is `russian_new`, in the `slavic` group, not `russian` and `east_slavic`. The
@@ -123,6 +125,56 @@ prosperity = {
 ```
 
 A scale does not change whether a rule passes, so one that starts at 0 needs `at_least = 0`.
+
+### A game trigger
+
+From Anvil 1.29 a rule's test can be a block of the game's own triggers, written as a mod writes
+them in a `limit` or a `potential`. The game reads the block once and evaluates it on each
+province, with ROOT the local player's country (in observe mode the observed one), and with
+`owner = yes` on the province's owner instead:
+
+```
+player_cores = {
+    label = "Player's cores"
+    rule = {
+        trigger = { is_core = ROOT owned_by = ROOT }
+        color = { 46 160 67 } label = "Your core, held by you"
+    }
+    rule = {
+        trigger = { is_core = ROOT }
+        color = { 230 120 30 } label = "Your core, held by another country"
+    }
+    rule = {
+        trigger = { is_subject_of = ROOT } owner = yes
+        color = { 120 120 200 } label = "Your subjects'"
+    }
+}
+```
+
+Every trigger the game has works, and so do your mod's scripted triggers, by name and with their
+arguments (`my_trigger = { COUNT = 3 }`). A `trigger` rule has no bounds or scale: it passes or it
+does not.
+
+- **The text** is at most 16384 bytes of printable ASCII; comments are left out. `trigger = { }`
+  with nothing in it is a mistake: write `always = yes`.
+- **A mistake in the block** is the game's to find. A trigger the game does not know, or a block
+  its reader finds a fault in, makes the rule pass no province, the mode's other rules still paint,
+  and `anvil.log` names the file and the line:
+  `My mod/anvil/map_modes/holy.txt:12: the game did not compile the rule's trigger (anvil.log and error.log say why); the rule never passes`.
+  The game's own lines go to `error.log`, such as `Unknown trigger type. Key: my_trigger`; they name
+  no file and count lines from the block's first. A block the game reads without complaint is used
+  as the game reads it, even one you would call wrong: check a new rule on the map.
+- **Changes** to the block while the game runs are read like the other rules: pick another mode and
+  then yours again.
+- **What it costs**: one evaluation per province the rules above it let through. A trigger that
+  reads much, such as a scripted trigger that looks at every country, is slow on every province, so
+  put cheaper rules first.
+- **What it needs**: Anvil 1.29's `anvil-script` with its triggers, on Steam 1.37.5 or GOG 1.37.5,
+  and a player's country. Without them every `trigger` rule passes no province, and `anvil.log` says
+  why in one line.
+
+The game's evaluation changes nothing in the game and draws no random number. It was tried on
+Steam in single player only: not in multiplayer, not in ironman and not on GOG.
 
 ## The tooltip and the legend
 
@@ -190,8 +242,12 @@ it a devastated territory shows its devastation.
 - A file with the same name in a later mod of the playset replaces an earlier one. A zipped mod is
   skipped, and a file larger than 1 MiB is not read. A file that is not UTF-8 is read as
   Windows-1252, like the game's own files.
-- A mode reads only the province and its owner: not the overlord's own values, not scripted
-  triggers. A mode that needs more is a plugin on [`anvil-map.modes`](../api/#map-modes).
+- A mode reads only the province and its owner. Before Anvil 1.29 that leaves out the overlord's
+  own values and scripted triggers; from 1.29 a [`trigger`](#a-game-trigger) rule reads whatever
+  the game's triggers read. A mode that needs more, such as its own tooltip lines or a colour
+  computed from several values, is a plugin on [`anvil-map.modes`](../api/#map-modes).
+- Anvil's examples have the player-cores mode twice, as a plugin and as a file
+  ([`examples/player-cores`](https://github.com/happy-dwarf-team/anvil/tree/main/examples/player-cores)).
 
 All the keys are in the
 [specification](https://github.com/happy-dwarf-team/anvil/blob/main/docs/spec/map-mode-files-v1.md).

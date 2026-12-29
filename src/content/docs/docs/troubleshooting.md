@@ -19,19 +19,22 @@ description: What to do when a plugin does not work, and how to report a problem
 | No Anvil badge in the main menu | Check that `version.dll` and the `anvil` folder are next to `eu4.exe`, or click **Install Anvil** in the Manager. With OpenGL there is no badge; the Manager shows the same information. |
 | No badge and no `anvil/anvil.log`, although the files are there | Windows did not load Anvil's `version.dll`. See [If Anvil does not run at all](#if-anvil-does-not-run-at-all). |
 | On Linux, the game starts without Anvil | Proton used its own `version.dll`. Add the launch option `WINEDLLOVERRIDES="version=n,b" %command%`: see [On Linux with Proton](../install/#on-linux-with-proton). |
-| On Linux, the Manager's **Start the game** only flashes a console window | Under Proton the Manager cannot start the game yet ([anvil#494](https://github.com/happy-dwarf-team/anvil/issues/494)). Start it from Steam. |
+| On Linux, the Manager's **Play EU4** only flashes a console window | Under Proton the Manager cannot start the game yet ([anvil#494](https://github.com/happy-dwarf-team/anvil/issues/494)). Start it from Steam. |
 | A Workshop plugin does nothing | The Workshop cannot install Anvil, so [install Anvil](../install/) first. Enable the mod in your playset, approve the plugin on the Manager's **Plugins** page (under **From mods**), and start the game again. |
 | A Workshop plugin stayed on an old version | Anvil asks again after every update of a mod. Approve the new version in the panel or the Manager. |
 | **Play EU4** on GOG seems to do nothing | It opens the Paradox launcher: press **Play** there. On its first start the launcher shows Paradox's EULA before **Play**, also without Anvil, and only you can accept it. |
 | **Play EU4** on Steam is greyed out | From Anvil 1.24, Steam would start EU4 from another folder than the one the Manager shows. See step 1 of [If Anvil does not run at all](#if-anvil-does-not-run-at-all). |
 | Orange lines on the **Plugins** page: `code range of symbol … overlaps symbol …` | They mean nothing: the catalog's plugins declare the same function. Anvil 1.10.1 no longer shows them. |
-| A **Multiplayer** notice covers the top right corner | It shows the plugins that change the game, for players to compare. From Anvil 1.14 click its **x**; it stays closed until that session ends. See [Notices in the game](../multiplayer-ironman/#notices-in-the-game). |
+| A **Multiplayer** notice covers the top right corner | It shows a code of the plugins that change the game, for players to compare. From Anvil 1.14 click its **x**; it stays closed until that session ends. See [Notices in the game](../multiplayer-ironman/#notices-in-the-game). |
+| A plugin says **known to be harmful · not loaded** | From Anvil 1.29 the team's list holds a version it marks as harmful. See [Withdrawn and harmful versions](../plugins-from-mods/#withdrawn-and-harmful-versions). |
+| The Manager says that Windows refused access to the game folder | From Anvil 1.29 click **Retry as administrator**: only that step runs as administrator. See [Install with Anvil Manager](../install/#install-with-anvil-manager). |
 | A plugin is skipped | The reason is on the Manager's **Plugins** page and in the log; see [Why a plugin is skipped](#why-a-plugin-is-skipped). |
 | A plugin does nothing in ironman or multiplayer | One that changes gameplay is suspended there; the log says `[<plugin-id>] suspended: affects gameplay and …`. See [Multiplayer, ironman and achievements](../multiplayer-ironman/). |
 | The game crashes or does not start | [Start once without plugins](#start-once-without-plugins), then turn them back on one by one. See also [Crash reports and safe mode](#crash-reports-and-safe-mode). With DXVK (Proton, or installed on Windows) in EU4's **Fullscreen** mode, choose **Windowed (Fullscreen)**: see [DXVK and Fullscreen](../faq/#dxvk-and-fullscreen). |
 | A modded game crashes each time the same event or decision runs, also with plugins off | A mod may name a province the map does not have. See [A mod's script names a province the map does not have](#a-mods-script-names-a-province-the-map-does-not-have). |
 | A save crashes the game once it runs on, also with plugins off | The save may hold more ideas in a group than the group has now. See [A save has more ideas in a group than the group has](#a-save-has-more-ideas-in-a-group-than-the-group-has). |
 | No plugin loads after you edited `anvil/anvil.toml` | From Anvil 1.26 a file that does not parse loads no plugin until it is fixed, so a plugin you turned off does not load by mistake. The log says `anvil.toml cannot be read (line …)`. Fix that line, or delete the file to go back to the defaults; the Manager's **Plugins** page writes a new one when you change something. |
+| A line you added to `anvil/anvil.toml` changes nothing | From Anvil 1.29 the log warns about a key Anvil does not know, or a value it does not understand, and names the nearest key: `unknown key 'disabled_plugin' (did you mean 'disabled_plugins'?); ignored`. The panel lists it with the start's warnings, and the Manager above the plugins on its **Plugins** page. |
 | You want the game back as it was | [Turn plugins off](../install-plugins/#turn-a-plugin-off-or-remove-it) or [uninstall Anvil](../install/#uninstall). Both take effect at the next start, and `eu4.exe` was never changed. |
 
 ## Read the log
@@ -97,7 +100,9 @@ one of these:
 | `symbol …: … (EU4 updated or eu4.exe modified?)` | The game code the plugin relies on has changed: EU4 was updated, or `eu4.exe` was modified. Wait for a plugin update, or use **Verify integrity of game files** in Steam. |
 | `plugin.toml: …`, `symbols.toml: …`, `settings.toml: …` or `cannot read …` | A file of the plugin is broken or missing. Reinstall the plugin. |
 | `entry … not found` | The plugin folder is incomplete. Reinstall the plugin. |
-| `safe mode` | The last starts ended before the game was ready; see [Crash reports and safe mode](#crash-reports-and-safe-mode). |
+| `safe mode` | The last two starts failed; see [Crash reports and safe mode](#crash-reports-and-safe-mode). |
+| `safe mode; the crash before it was …` | From Anvil 1.29: the last two starts failed with a crash in this plugin, so this start leaves it out. The next start loads it again; see [Crash reports and safe mode](#crash-reports-and-safe-mode). |
+| `the Anvil team's list marks this version as harmful (held since …)` | From Anvil 1.29 the team's list holds this version. See [Withdrawn and harmful versions](../plugins-from-mods/#withdrawn-and-harmful-versions). |
 | `affects gameplay, so it needs plugin 'anvil-game', which is not loaded` | Only `anvil-game` lets Anvil suspend a gameplay plugin in ironman and multiplayer. Reinstall Anvil, and do not disable `anvil-game`. |
 | `requires plugin '…' (…), which is not loaded` or `requires '…' …, found …` | Install the plugin it depends on, in a compatible version. |
 | `conflicts with … …; disable one of them` | The plugin cannot run together with another installed plugin. Disable one of them. |
@@ -115,6 +120,20 @@ When the game crashes, Anvil writes a report to `anvil/crashes/`: a `.txt` to re
 a small minidump. The last 10 are kept. The report says whether a plugin was involved and links
 to that plugin's issue tracker. Nothing is uploaded.
 
+From Anvil 1.29 a small helper, `anvil-crash.exe` in `anvil/versions/<version>/`, writes the
+minidump from outside the game.
+Anvil starts it with the game, and it ends with the game. A crash that leaves the game unable to
+write its own dump then still gets one. Without the helper (deleted, or blocked by an antivirus)
+the game writes the dump itself, as before. When Windows' dump writer fails on the extended
+registers of the processor (seen on processors with AMX), Anvil writes the dump again without them,
+and when no dump could be written, the report says why. From 1.29 a report also:
+
+- lists the last 8 exceptions that looked fatal before the crash, not the first 8 of the session;
+- comes for a later crash in the same game too, up to 4, and not for a crash while the game closes;
+- lists a plugin that only a scan of the stack found as **Possibly on the stack**. The scan can find
+  an address left over from an earlier call, so the report does not blame that plugin or ask you to
+  report the crash to it.
+
 From Anvil 1.25 a report also ends with **Notes from plugins** (`notes` in the `.json`), which
 Anvil's own plugins add. The [script profiler](../using-anvil/#the-script-profiler) lists the
 events, decisions and other script it finds on the crashed game's stack, innermost first, such as
@@ -131,11 +150,30 @@ used to blame on a plugin ([anvil#426](https://github.com/happy-dwarf-team/anvil
 - **Too many ideas in a group.** The note says that the game was adding up a country's idea
   modifiers. See [A save has more ideas in a group than the group has](#a-save-has-more-ideas-in-a-group-than-the-group-has).
 
-After two starts in a row that ended before the game was ready (a crash, a hang or a killed
-process), the next start is in safe mode. It loads only `anvil-game` and `anvil-overlay`, so the
-panel can tell you why, and the other plugins are listed as `skipped — safe mode`. The start
-after that loads them again. If the crashes come back, start once without plugins (below) and
-turn them back on one by one.
+From Anvil 1.29 Anvil keeps a journal of the last 8 starts, `anvil/data/anvil/start-journal.txt`:
+how far each came and how it ended. A start **failed** when it crashed before a game was running
+(also in the main menu or while a save loads), or when it ended before the main menu without
+closing itself: ended from Task Manager or Steam's **Stop**, hung, or crashed without a report. A
+start that Windows ended as it shut down, restarted or signed you out does not count (not tried
+with a real shutdown yet). A start that reached the main menu without failing resets the count:
+ending the game in the menu or while a save loads, or a crash in a running campaign, is not a
+failed start.
+
+After two failed starts in a row, the next start is a safe one:
+
+- **When the crashes were in plugins,** it leaves out only those plugins, also ones from mods, and
+  loads the others. The log says `skipped — safe mode; the crash before it was …`, and a notice
+  names them.
+- **Otherwise it is safe mode.** It loads only `anvil-game` and `anvil-overlay`, so the panel can
+  tell you why, and the other plugins are listed as `skipped — safe mode`.
+
+The notice shows as soon as the main menu is up. The start after that loads every plugin again.
+Before you play, the Manager's **Plugins** page shows what the next start leaves out, and from 1.29
+`anvil check --game` of the SDK says it too. If the crashes come back, start once without plugins
+(below) and turn them back on one by one.
+
+Before Anvil 1.29, any two starts in a row that ended before the game was ready (a crash, a hang
+or a killed process) made the next start safe mode.
 
 ### A mod's script names a province the map does not have
 
