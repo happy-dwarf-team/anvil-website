@@ -248,9 +248,11 @@ How each module works and how it checks itself:
 - **Online-service messages can arrive up to 500 ms later** in single player at speed 5
   (`pops_pacing`): Paradox account, friends and chat, telemetry and the news feed. Achievements,
   Workshop mods and multiplayer are not affected.
-- **A minimized game at speed 5 keeps full speed** in single player (`never_throttle`, in both
-  profiles): it uses about 1.15 processor cores instead of 0.5 while it runs, for the same work per
-  game day. Paused, in the menu or with the window visible nothing changes.
+- **A minimized game at speed 5 runs much faster** in single player (`never_throttle`, in both
+  profiles), though not as fast as with the window visible: the year 1720 took 34 s instead of 83,
+  and 24 s visible. It uses about 1.15 processor cores instead of 0.5 while it runs, for the same
+  work per game day. Paused, in the menu or with the window visible in front nothing changes; a
+  window behind another one was not measured.
 - **Up to 1 GB of extra memory** during start-up, and at most a quarter of the memory free at
   that moment (`ram_prefetch_budget_mb`).
 - **Files must not change while the game starts.** A file written into the game or mod folders
