@@ -24,14 +24,17 @@ You need **EU4 1.37.5 for Windows (64-bit) from Steam**, or the **GOG build 1.37
 4. Click **Install Anvil**. It puts `version.dll`, an `anvil` folder and a copy of the Manager
    next to `eu4.exe`. From now on, start the Manager from the game folder: in Steam, right-click
    Europa Universalis IV → **Manage** → **Browse local files**; in GOG Galaxy, **Manage installation**
-   → **Show folder**. **Add to the Start menu** on the **Anvil** page saves you that walk. You can
-   delete the file you downloaded.
+   → **Show folder**. **Add to the Start menu** on the **Overview** page (until Anvil 1.28: **Anvil**)
+   saves you that walk. You can delete the file you downloaded.
 5. [Add plugins](../install-plugins/). The **Catalog** page installs them with a click.
 6. Start the game with **Play EU4**, or from Steam, GOG Galaxy or the Paradox launcher as usual.
 7. [Check that Anvil runs](#check-that-anvil-runs).
 
 You do not need administrator rights. If Windows refuses access to the game folder, the
-Manager offers to start again as administrator.
+Manager offers to start again as administrator. From Anvil 1.29 it offers **Retry as
+administrator** instead: only that one step (an install, an approval, a saved setting and the
+like) runs as administrator, in a copy of the Manager without a window, and the Manager you use
+keeps your rights.
 
 ### If EU4DLL or EU4 Unicode Patch is installed
 
@@ -72,7 +75,7 @@ Anvil and the plugins on the **Catalog** page run on both GOG builds of 1.37.5, 
 1. Check the build: GOG Galaxy can keep 1.37.5.0 or update to 1.37.5.2, and the Paradox launcher
    shows `v1.37.5.0` on both. The `game build:` line in `anvil/anvil.log` names the real one. On
    another GOG build the game starts, but plugins that use game addresses are skipped, and Anvil
-   tells you to update in GOG Galaxy.
+   tells you what to do in GOG Galaxy.
 2. Follow [Install with Anvil Manager](#install-with-anvil-manager). If the Manager asks for
    the folder, GOG Galaxy shows it under **Manage installation** → **Show folder**.
 3. Get plugins from the **Catalog** page. The Steam Workshop does not reach a GOG game. For
@@ -108,7 +111,7 @@ there: see [Linux and Steam Deck](../faq/#linux-and-steam-deck).
    approve them in the Anvil panel, or [by hand](../install-plugins/#by-hand). Both work there.
    Bellows, Hamweard and Tongs worked in the team member's tests.
 
-Start the game from Steam: the Manager's **Start the game** does not start it under Proton.
+Start the game from Steam: the Manager's **Play EU4** does not start it under Proton.
 
 ## Check that Anvil runs
 
@@ -122,19 +125,36 @@ No badge? See [Troubleshooting](../troubleshooting/).
 
 ## Update Anvil
 
-Download the newer `AnvilManager.exe`, run it and click **Install this Anvil**. It replaces
-Anvil's own files and the Manager in the game folder. Your plugins, their settings and
-`anvil/anvil.toml` stay.
+From Anvil 1.29, Anvil updates itself if you let it. The first time, the Manager or the game asks
+**How should Anvil update?**: **Update automatically**, **Only tell me** or **Never check**. When the
+Anvil team pins a newer release, such as 1.30.0, the Manager's **Overview** shows it with its notes
+and **Update to 1.30.0**, and the game shows a notice with **Update now**. Either one downloads that
+release, checks its size and SHA-256 and installs it next to the version you run; with **Update
+automatically** that happens without a click. A game that is running keeps the version it started
+with, and the new one comes in at the next game start. Your plugins, their settings and
+`anvil/anvil.toml` stay. The setting is described in [A newer Anvil](../using-anvil/#a-newer-anvil).
 
-**Repair** on the Manager's **Anvil** page puts back Anvil's own files if one is missing or
-changed.
+**The version before stays.** Anvil keeps the version you updated from in `anvil/versions`. If the
+new one stops twice before the main menu, the next start goes back to the old one by itself and
+says so ([If an update does not start](../troubleshooting/#if-an-update-does-not-start)). To go
+back yourself, close the game and click **Go back to 1.29.0...** (the version you had) in the
+**Installation** card on the Manager's **Overview**.
+
+**From Anvil 1.28 or older**, download the newer `AnvilManager.exe`, run it and click **Update to
+1.29.0** on its **Overview**. It moves Anvil to the new layout and replaces the Manager in the game
+folder. Later updates come as described above. This first step keeps no version to go back to,
+because 1.28 has no version folder of its own: to return to 1.28, run the `AnvilManager.exe` of
+[that release](https://github.com/happy-dwarf-team/anvil/releases/tag/v1.28.0).
+
+**Repair...** on the Manager's **Overview** (until 1.28: the **Anvil** page) puts back Anvil's own
+files if one is missing or changed.
 
 ## Uninstall
 
-With the Manager: on the **Anvil** page, click **Uninstall Anvil**. It removes `version.dll`,
+With the Manager: on the **Overview** page (until Anvil 1.28: **Anvil**), click **Uninstall...**: it removes `version.dll`,
 the standard plugins, `AnvilManager.exe` and its Start menu entry, and the game is vanilla at once. Your plugins,
 their settings, crash reports and logs stay, so installing again brings everything back. Tick
-**Also remove my plugins…** to remove the whole `anvil` folder too. If the Manager replaced
+**Remove my data too** to remove the whole `anvil` folder. If the Manager replaced
 EU4DLL or another `version.dll`, tick **Restore … from the backup** to put it back. Saves made
 with Mei may then show garbled text.
 
@@ -154,4 +174,10 @@ If you prefer not to use the Manager:
    Universalis IV → **Manage** → **Browse local files**.
 3. Extract the archive into that folder. You should now see `version.dll`, `AnvilManager.exe`
    and an `anvil` folder next to `eu4.exe`.
-4. Start the game as usual. To update, extract the newer archive over the old one.
+4. Start the game as usual.
+
+To update an Anvil installed by hand, from 1.29 on, let the Manager or the game do it
+([Update Anvil](#update-anvil)). By hand: extract the newer archive over the old one, then delete
+`anvil/versions/current.toml`, and the next start takes the newest version in `anvil/versions`.
+If you skip that step, the game keeps starting the version that `current.toml` names. To move from
+Anvil 1.28 or older to 1.29, use the Manager: it moves Anvil's own plugins into the version folder.
